@@ -203,3 +203,36 @@ def test_passive_control_is_real_no_action_baseline() -> None:
     assert result["observation"]["objectives"][0]["status"] == "pending"
     assert not result["success"]
     assert read_observation(result["observation"]).generation == 1
+
+
+def test_environmental_execution_failure_is_followed_by_observed_rerouting() -> None:
+    value = fixture()
+    value["units"] = value["units"][:1]
+    value["units"][0]["position"] = [0, 2]
+    value["objectives"][0].update(
+        {"position": [3, 2], "required_workers": 1, "work_required": 2}
+    )
+    value["events"] = [{
+        "id": "unexpected-flood", "tick": 1, "kind": "hazard",
+        "positions": [[1, 2]], "value": "flood", "announcement": None,
+    }]
+    authority = WorldLabAuthority(Scenario.from_dict(value))
+    commander = ScriptedCommander("steward")
+    first = commander.decide(authority.commander_observation())
+    assert first.actions[0]["target"] == [1, 2]
+    failed = authority.step(first.actions)
+    assert any(event["code"] == "BLOCKED" for event in failed["events"])
+    second = commander.decide(failed["observation"])
+    assert second.actions[0].get("target") != [1, 2]
+    assert commander.memory.to_dict()["failures"][0]["recovery"] == "pending"
+    result = authority.step(second.actions)
+    for _ in range(20):
+        if result["done"]:
+            break
+        result = authority.step(commander.decide(result["observation"]).actions)
+    assert result["success"]
+    commander.decide(result["observation"])
+    failure = commander.memory.to_dict()["failures"][0]
+    assert failure["objective_association"] == "commander-intention"
+    assert failure["recovery"] == "objective-completed"
+    assert failure["recovery_event_id"] is not None

@@ -157,7 +157,9 @@ def test_communications_are_inert_proposals_not_outcomes() -> None:
     value = decision()
     value["communications"] = [{
         "channel": "team", "intent": "plan",
-        "text": "I propose <script>alert('not executed')</script>; never a receipt.",
+        "text": (
+            "I propose <script>alert('not executed')</script>; never a receipt."
+        ),
         "objective_id": "relay", "unit_ids": ["rook"],
     }]
     parsed = parse_decision(value)
@@ -297,3 +299,64 @@ def test_cognition_input_contains_only_validated_admitted_surfaces() -> None:
     assert "no model execution" in payload["notice"]
     first["units"][0]["energy"] = 0
     assert payload["observation"]["units"][0]["energy"] == 10
+
+
+def test_immutable_record_hashes_match_canonical_repository_bytes() -> None:
+    observed = read_observation(observation())
+    proposed = parse_decision(decision())
+    assert observed.content_hash() == content_hash(observed.to_dict())
+    assert proposed.content_hash() == content_hash(proposed.to_dict())
+
+
+def test_nested_event_values_cannot_smuggle_non_public_fields() -> None:
+    value = observation()
+    value["events"] = [{
+        "id": "event-0", "tick": 0, "kind": "change", "unit_id": None,
+        "action_id": None, "position": None, "code": "NOTICE",
+        "message": "The event label is public.",
+        "data": {"status": {"private_plan": "PRIVATE_SENTINEL"}},
+        "visibility": "commander",
+    }]
+    with pytest.raises(CognitionError):
+        commander_input(value)
+
+
+@pytest.mark.parametrize(
+    "surface,key,value",
+    [
+        ("root", "status", "magically-complete"),
+        ("unit", "role", "unbounded-executor"),
+        ("unit", "capabilities", ["move", "run_shell"]),
+        ("cell", "terrain", "teleporter"),
+        ("cell", "hazard", "model-decides"),
+        ("objective", "status", "probably-complete"),
+        ("objective", "required_capability", "run_shell"),
+    ],
+)
+def test_observation_contract_refuses_undefined_semantics(
+    surface: str, key: str, value: object
+) -> None:
+    observed = observation()
+    target = observed if surface == "root" else observed[f"{surface}s"][0]
+    target[key] = value
+    with pytest.raises(CognitionError):
+        read_observation(observed)
+
+
+def test_failure_memory_is_bounded_without_inventing_recovery() -> None:
+    memory = CommanderMemory()
+    initial = observation()
+    memory.observe(initial)
+    for tick in range(1, 42):
+        value = advance(initial, tick)
+        value["feedback"] = [{
+            "id": f"bad-{tick}", "unit_id": "rook", "op": "work",
+            "accepted": False, "code": "ENERGY_DEPLETED",
+            "message": "Rest before exertion.", "tick": tick - 1,
+            "generation": tick - 1,
+        }]
+        memory.observe(value)
+    failures = memory.to_dict()["failures"]
+    assert len(failures) == 32
+    assert all(item["recovery"] == "pending" for item in failures)
+    assert memory.observations_seen == 42

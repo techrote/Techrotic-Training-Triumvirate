@@ -301,9 +301,9 @@ class ScriptedCommander:
             elif staged < focus.required_workers:
                 tasks[unit.id] = _Task("work", focus.id, focus.position)
                 staged += 1
-            elif any(amount > 0 for amount in missing.values()):
-                tasks[unit.id] = _Task("explore", focus.id)
-            elif self.doctrine.style == "pathfinder" and unit.role == "scout":
+            elif any(amount > 0 for amount in missing.values()) or (
+                self.doctrine.style == "pathfinder" and unit.role == "scout"
+            ):
                 tasks[unit.id] = _Task("explore", focus.id)
             else:
                 tasks[unit.id] = _Task("work", focus.id, focus.position)
@@ -550,7 +550,9 @@ class ScriptedCommander:
             text = {
                 "steward": "The receipt is our map, not our pride.",
                 "pathfinder": "A wall is useful news. Find the next opening.",
-                "quartermaster": "Correction entered. We do not spend twice on a guess.",
+                "quartermaster": (
+                    "Correction entered. We do not spend twice on a guess."
+                ),
             }[style]
             text += f" Observed {latest['code']}; replanning."
             intent = "recovery"
@@ -572,10 +574,13 @@ class ScriptedCommander:
         else:
             text = "No currently actionable objective is visible. Awaiting authority."
             intent = "request"
+        unit_ids: list[JsonValue] = [
+            unit_id for unit_id in sorted({str(action["unit_id"]) for action in actions})
+        ]
         return [{
             "channel": "team", "intent": intent, "text": text[:512],
             "objective_id": None if focus is None else focus.id,
-            "unit_ids": sorted({str(action["unit_id"]) for action in actions}),
+            "unit_ids": unit_ids,
         }]
 
 

@@ -6,6 +6,7 @@ qualify the admitted abstract-world commander. No model is loaded or invoked.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from collections.abc import Mapping, Sequence
@@ -15,7 +16,11 @@ from typing import cast
 from techrotic_training_triumvirate.schemas import JsonObject, JsonValue
 from techrotic_training_triumvirate.schemas.base import canonical_json, content_hash
 
-from .model import ACTION_PROTOCOL, MAX_HEIGHT, MAX_TICKS, MAX_WIDTH, Action
+from .model import ACTION_PROTOCOL as ACTION_PROTOCOL
+from .model import (
+    CAPABILITIES, HAZARDS, KINDS, MAX_HEIGHT, MAX_TICKS, MAX_WIDTH,
+    MOVE_COST, ROLES, TERRAINS, Action,
+)
 
 DECISION_PROTOCOL = "ttt-worldlab-decision-v1"
 OBSERVATION_SCHEMA = "ttt.worldlab.observation"
@@ -33,6 +38,14 @@ _HEX = re.compile(r"[0-9a-f]{64}\Z")
 
 class CognitionError(ValueError):
     """Untrusted or incompatible commander data was refused without execution."""
+
+
+def _canonical_json(value: JsonValue) -> str:
+    """Canonical bytes for already validated inert JSON, without renormalizing."""
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"),
+        ensure_ascii=False, allow_nan=False,
+    )
 
 
 def _pairs(pairs: list[tuple[str, JsonValue]]) -> JsonObject:
@@ -71,7 +84,7 @@ def _bounded_json(value: object, *, max_bytes: int) -> JsonValue:
         if item is None or type(item) in {bool, str}:
             return cast(JsonValue, item)
         if type(item) is int:
-            number = cast(int, item)
+            number = item
             if abs(number) > 2**53 - 1:
                 raise CognitionError("JSON integer exceeds exact transport range")
             return number
@@ -82,13 +95,13 @@ def _bounded_json(value: object, *, max_bytes: int) -> JsonValue:
             for key, child in cast(dict[object, object], item).items():
                 if type(key) is not str:
                     raise CognitionError("JSON keys must be strings")
-                result[cast(str, key)] = visit(child, depth + 1)
+                result[key] = visit(child, depth + 1)
             return result
         raise CognitionError("only inert, integer-valued JSON data is supported")
 
     result = visit(value, 0)
     try:
-        size = len(canonical_json(result).encode("utf-8"))
+        size = len(_canonical_json(result).encode("utf-8"))
     except (ValueError, RecursionError, UnicodeError) as exc:
         raise CognitionError("invalid JSON text") from exc
     if size > max_bytes:
@@ -113,20 +126,21 @@ def _keys(
     unknown = value.keys() - required - (optional or set())
     if missing or unknown:
         raise CognitionError(
-            f"{name} fields differ: missing={sorted(missing)}, unknown={sorted(unknown)}"
+            f"{name} fields differ: missing={sorted(missing)}, "
+            f"unknown={sorted(unknown)}"
         )
 
 
 def _int(value: object, name: str, low: int = 0, high: int = MAX_TICKS) -> int:
-    if type(value) is not int or not low <= cast(int, value) <= high:
+    if type(value) is not int or not low <= value <= high:
         raise CognitionError(f"{name} must be an integer in [{low}, {high}]")
-    return cast(int, value)
+    return value
 
 
 def _bool(value: object, name: str) -> bool:
     if type(value) is not bool:
         raise CognitionError(f"{name} must be a boolean")
-    return cast(bool, value)
+    return value
 
 
 def _text(value: object, name: str, maximum: int = 512) -> str:
@@ -237,7 +251,7 @@ class CommanderDecision:
         return self._canonical
 
     def content_hash(self) -> str:
-        return content_hash(self.to_dict())
+        return hashlib.sha256(self._canonical.encode("utf-8")).hexdigest()
 
     @property
     def actions(self) -> list[JsonObject]:
@@ -293,7 +307,7 @@ def parse_decision(
     source = _source(raw["source"])
     if expected_source is not None and source != _source(expected_source):
         raise CognitionError("decision source differs from the expected control")
-    return CommanderDecision(canonical_json(raw))
+    return CommanderDecision(_canonical_json(raw))
 
 
 def make_decision(
@@ -389,7 +403,7 @@ class ObservationView:
         return cast(JsonObject, json.loads(self._canonical))
 
     def content_hash(self) -> str:
-        return content_hash(self.to_dict())
+        return hashlib.sha256(self._canonical.encode("utf-8")).hexdigest()
 
 
 def _observed_tick(value: object, tick: int) -> int | None:
@@ -424,6 +438,8 @@ def read_observation(value: object) -> ObservationView:
     height = _int(raw["height"], "height", 4, MAX_HEIGHT)
     max_ticks = _int(raw["max_ticks"], "max_ticks", 20, MAX_TICKS)
     status = _id(raw["status"], "status")
+    if status not in {"running", "success", "timeout", "failed"}:
+        raise CognitionError("unknown world status")
     units: list[UnitView] = []
     for item in _array(raw["units"], "units", 8):
         unit = _object(item, "unit")
@@ -442,6 +458,10 @@ def read_observation(value: object) -> ObservationView:
             _id(order["id"], "order.id")
             if order["op"] not in {"move", "work"}:
                 raise CognitionError("unsupported persistent order")
+            validate_action({
+                **order, "protocol": ACTION_PROTOCOL,
+                "generation": generation, "unit_id": unit["id"],
+            })
             if "target" in order:
                 _position(order["target"], "order.target", width, height)
             if "target_id" in order:
@@ -455,12 +475,24 @@ def read_observation(value: object) -> ObservationView:
         cargo = _stock(unit["cargo"], "unit.cargo")
         if sum(cargo.values()) > capacity:
             raise CognitionError("observed unit cargo exceeds capacity")
+        role = _id(unit["role"], "unit.role")
+        if role not in ROLES:
+            raise CognitionError("unknown unit role")
+        capabilities = frozenset(_ids(unit["capabilities"], "unit.capabilities", 16))
+        if capabilities != frozenset(CAPABILITIES[role]):
+            raise CognitionError("unit capabilities differ from the declared role")
+        expected_status = (
+            "idle" if order is None
+            else "moving" if order["op"] == "move" else "working"
+        )
+        if unit["status"] != expected_status:
+            raise CognitionError("unit status differs from its persistent order")
         units.append(UnitView(
             _id(unit["id"], "unit.id"),
             _text(unit["name"], "unit.name", 64),
-            _id(unit["role"], "unit.role"),
+            role,
             _position(unit["position"], "unit.position", width, height),
-            frozenset(_ids(unit["capabilities"], "unit.capabilities", 16)),
+            capabilities,
             _int(unit["energy"], "unit.energy", 0, max_energy),
             max_energy, capacity, cargo, _id(unit["status"], "unit.status"), order,
         ))
@@ -485,11 +517,19 @@ def read_observation(value: object) -> ObservationView:
             raise CognitionError("current cell has an inconsistent timestamp")
         if position in cells:
             raise CognitionError("duplicate observed cell")
+        terrain = _id(cell["terrain"], "terrain")
+        hazard = _id(cell["hazard"], "hazard")
+        if terrain not in TERRAINS or hazard not in HAZARDS:
+            raise CognitionError("unknown terrain or hazard")
+        if cell["move_cost"] != MOVE_COST[terrain]:
+            raise CognitionError("terrain travel cost is inconsistent")
+        if cell["passable"] != (terrain != "water" and hazard != "flood"):
+            raise CognitionError("terrain passability is inconsistent")
         cells[position] = CellView(
-            position, _id(cell["terrain"], "terrain"),
+            position, terrain,
             _int(cell["move_cost"], "move_cost", 1, 8),
             _bool(cell["passable"], "passable"), _stock(cell["resources"], "resources"),
-            _id(cell["hazard"], "hazard"), observed, current,
+            hazard, observed, current,
         )
     objectives: list[ObjectiveView] = []
     for item in _array(raw["objectives"], "objectives", 12):
@@ -501,9 +541,9 @@ def read_observation(value: object) -> ObservationView:
              "prerequisites", "status", "deadline", "observed_tick", "current"},
             name="objective",
         )
-        observed = _observed_tick(obj["observed_tick"], tick)
+        observed_objective = _observed_tick(obj["observed_tick"], tick)
         current = _bool(obj["current"], "objective.current")
-        if current and observed != tick:
+        if current and observed_objective != tick:
             raise CognitionError("current objective has an inconsistent timestamp")
         inventory = None if obj["inventory"] is None else _stock(
             obj["inventory"], "inventory"
@@ -515,10 +555,22 @@ def read_observation(value: object) -> ObservationView:
         work_done = None if obj["work_done"] is None else _int(
             obj["work_done"], "work_done", 0, work_required
         )
-        if observed is None and (
+        if observed_objective is None and (
             inventory is not None or supplied is not None or work_done is not None
         ):
             raise CognitionError("unobserved objective has private progress values")
+        if observed_objective is not None and (
+            inventory is None or supplied is None or work_done is None
+        ):
+            raise CognitionError("observed objective is missing progress values")
+        if obj["kind"] not in KINDS:
+            raise CognitionError("unknown objective kind")
+        if obj["status"] not in {"pending", "active", "complete", "failed"}:
+            raise CognitionError("unknown objective status")
+        if obj["required_capability"] not in {
+            cap for capabilities in CAPABILITIES.values() for cap in capabilities
+        }:
+            raise CognitionError("unknown required capability")
         objectives.append(ObjectiveView(
             _id(obj["id"], "objective.id"),
             _text(obj["name"], "objective.name", 160),
@@ -532,7 +584,7 @@ def read_observation(value: object) -> ObservationView:
             None if obj["deadline"] is None else _int(
                 obj["deadline"], "deadline", 1, MAX_TICKS
             ),
-            observed, current,
+            observed_objective, current,
         ))
     if not objectives or len({obj.id for obj in objectives}) != len(objectives):
         raise CognitionError("observation must have unique declared objectives")
@@ -603,7 +655,7 @@ def read_observation(value: object) -> ObservationView:
     return ObservationView(
         scenario_id, tick, generation, width, height, max_ticks, status,
         tuple(units), cells, tuple(objectives), tuple(feedback), tuple(events),
-        canonical_json(raw),
+        _canonical_json(raw),
     )
 
 
@@ -628,6 +680,7 @@ class CommanderMemory:
         self.failures: list[JsonObject] = []
         self._seen_evidence: set[str] = set()
         self._proposals: dict[str, JsonObject] = {}
+        self._proposal_goals: dict[str, str | None] = {}
         self._last_decision_hash: str | None = None
 
     def observe(self, observation: object) -> ObservationView:
@@ -711,6 +764,10 @@ class CommanderMemory:
                 key: item for key, item in self._proposals.items()
                 if key in retained_ids
             }
+            self._proposal_goals = {
+                key: goal for key, goal in self._proposal_goals.items()
+                if key in retained_ids
+            }
         return view
 
     def _failure(
@@ -727,7 +784,11 @@ class CommanderMemory:
             "unit_id": evidence.get("unit_id"), "action_id": action_id,
             "op": action.get("op", evidence.get("op")),
             "position": evidence.get("position", action.get("target")),
-            "objective_id": action.get("target_id"),
+            "objective_id": action.get("target_id") or self._proposal_goals.get(str(action_id)),
+            "objective_association": (
+                "action-target" if action.get("target_id") is not None
+                else "commander-intention"
+            ),
             "recovery": "pending", "recovery_event_id": None,
         })
         del self.failures[:-MAX_FAILURES]
@@ -740,6 +801,11 @@ class CommanderMemory:
         self._last_decision_hash = digest
         for action in parsed.actions:
             self._proposals[str(action["id"])] = action
+            plan = self.plans.get(str(action["unit_id"]), {})
+            objective = plan.get("objective_id")
+            self._proposal_goals[str(action["id"])] = (
+                objective if isinstance(objective, str) else None
+            )
 
     def set_plan(
         self, unit_id: str, *, objective_id: str | None, phase: str,
@@ -774,12 +840,12 @@ class CommanderMemory:
         for _, item in sorted(self.goals.items()):
             copy = dict(item)
             observed = item["observed_tick"]
-            age = None if observed is None else self.tick - cast(int, observed)
+            objective_age = None if observed is None else self.tick - cast(int, observed)
             copy.update({
-                "age_ticks": age,
+                "age_ticks": objective_age,
                 "certainty": (
-                    "mission-declaration" if age is None
-                    else "observed-now" if age == 0 else "last-observed"
+                    "mission-declaration" if objective_age is None
+                    else "observed-now" if objective_age == 0 else "last-observed"
                 ),
             })
             goals.append(copy)
