@@ -68,16 +68,19 @@ def json_hash(value: JsonValue) -> str:
 
 
 def object_value(value: object, name: str) -> JsonObject:
-    if not isinstance(value, dict) or any(not isinstance(k, str) for k in value):
-        raise WorldLabError(f"{name} must be an object with string keys")
+    if not isinstance(value, dict) or len(value) > 32:
+        raise WorldLabError(f"{name} must be an object with at most 32 fields")
+    if any(not isinstance(key, str) or len(key) > 64 for key in value):
+        raise WorldLabError(
+            f"{name} requires string field names of at most 64 characters"
+        )
     return cast(JsonObject, value)
 
 
 def fields(value: JsonObject, names: set[str], name: str) -> None:
-    if set(value) != names:
-        missing = sorted(names - value.keys())
-        extra = sorted(value.keys() - names)
-        raise WorldLabError(f"{name} fields differ: missing={missing}, extra={extra}")
+    if len(value) != len(names) or set(value) != names:
+        # Do not reflect arbitrary attacker-supplied field names into an error.
+        raise WorldLabError(f"{name} has missing or unknown fields")
 
 
 def integer(value: object, name: str, low: int, high: int) -> int:

@@ -176,6 +176,24 @@ def test_stale_unknown_malformed_and_overlarge_commands_fail_closed() -> None:
     assert world.state_hash() == before
 
 
+def test_direct_action_parser_bounds_field_count_and_field_name_size() -> None:
+    from techrotic_training_triumvirate.worldlab.model import Action
+
+    world = WorldLabAuthority(scenario())
+    for field_name, extra_count in (("x" * 65, 1), ("extra", 33)):
+        bad = action(world, "crew-a", "wait")
+        for index in range(extra_count):
+            bad[f"{field_name}-{index}"] = "untrusted"
+        with pytest.raises(WorldLabError) as error:
+            Action.from_dict(bad, width=8, height=6)
+        assert len(str(error.value)) < 100
+        assert "untrusted" not in str(error.value)
+        result = world.step([bad])
+        assert result["results"][0]["code"] == "INVALID_ACTION"
+        assert len(result["results"][0]["message"]) < 100
+        assert result["observation"]["units"][0]["position"] == [1, 1]
+
+
 def test_duplicate_unit_orders_and_reused_ids_do_not_dispatch() -> None:
     world = WorldLabAuthority(scenario())
     one = action(world, "crew-a", "wait")
