@@ -3,13 +3,14 @@
 Proposals are admitted before environmental changes and delayed execution.
 Model or scripted policy text never decides whether a command succeeded.
 """
+
 from __future__ import annotations
 
 from collections.abc import Sequence
-from copy import deepcopy
+from copy import copy, deepcopy
 from dataclasses import dataclass, field
 
-from techrotic_training_triumvirate.schemas import JsonObject, JsonValue, content_hash
+from techrotic_training_triumvirate.schemas import JsonObject, JsonValue
 
 from .model import (
     CAPABILITIES,
@@ -23,6 +24,7 @@ from .model import (
     Scenario,
     UnitSpec,
     WorldLabError,
+    json_hash,
     pos_json,
     stock_json,
 )
@@ -30,6 +32,10 @@ from .model import (
 
 def distance(a: Position, b: Position) -> int:
     return abs(a[0] - b[0]) + abs(a[1] - b[1])
+
+
+def _copy_records(records: Sequence[JsonObject]) -> list[JsonValue]:
+    return [deepcopy(record) for record in records]
 
 
 @dataclass(slots=True)
@@ -74,6 +80,7 @@ class WorldLabAuthority:
         self.scenario = Scenario.from_dict(
             scenario.to_dict() if isinstance(scenario, Scenario) else scenario
         )
+        self._scenario_hash = self.scenario.content_hash()
         self.tick = 0
         self.generation = 0
         self.status = "running"
@@ -88,6 +95,9 @@ class WorldLabAuthority:
             spec.id: ObjectiveState(spec) for spec in self.scenario.objectives
         }
         self._events: list[JsonObject] = []
+        self._event_history_hash = json_hash(
+            {"schema": "ttt.worldlab.event-chain", "version": 1}
+        )
         self._public_event_sequence = 0
         self._private_event_sequence = 0
         self._step_events: list[JsonObject] = []
@@ -173,14 +183,21 @@ class WorldLabAuthority:
         }
         self._events.append(event)
         self._step_events.append(event)
+        self._event_history_hash = json_hash(
+            {"previous": self._event_history_hash, "event": event}
+        )
 
     def _unit_json(self, unit: UnitState) -> JsonObject:
         status = "idle"
         order: JsonObject | None = None
         if unit.order is not None:
             names = {
-                "move": "moving", "gather": "gathering", "deposit": "depositing",
-                "transfer": "transferring", "work": "working", "scout": "scouting",
+                "move": "moving",
+                "gather": "gathering",
+                "deposit": "depositing",
+                "transfer": "transferring",
+                "work": "working",
+                "scout": "scouting",
                 "rest": "resting",
             }
             status = names.get(unit.order.op, "idle")
@@ -188,35 +205,45 @@ class WorldLabAuthority:
             for key in ("protocol", "generation", "unit_id"):
                 del order[key]
         return {
-            "id": unit.spec.id, "name": unit.spec.name, "role": unit.spec.role,
+            "id": unit.spec.id,
+            "name": unit.spec.name,
+            "role": unit.spec.role,
             "position": pos_json(unit.position),
             "capabilities": list(CAPABILITIES[unit.spec.role]),
-            "energy": unit.energy, "max_energy": unit.spec.max_energy,
-            "capacity": unit.spec.capacity, "cargo": stock_json(unit.cargo),
-            "status": status, "order": order,
+            "energy": unit.energy,
+            "max_energy": unit.spec.max_energy,
+            "capacity": unit.spec.capacity,
+            "cargo": stock_json(unit.cargo),
+            "status": status,
+            "order": order,
         }
 
     def _cell_json(self, position: Position) -> JsonObject:
         cell = self._cells[position]
         return {
-            "x": position[0], "y": position[1], "terrain": cell.terrain,
-            "move_cost": MOVE_COST[cell.terrain], "passable": cell.passable,
-            "resources": stock_json(cell.resources), "hazard": cell.hazard,
-            "observed_tick": self.tick, "current": True,
+            "x": position[0],
+            "y": position[1],
+            "terrain": cell.terrain,
+            "move_cost": MOVE_COST[cell.terrain],
+            "passable": cell.passable,
+            "resources": stock_json(cell.resources),
+            "hazard": cell.hazard,
+            "observed_tick": self.tick,
+            "current": True,
         }
 
-    def _objective_json(
-        self, obj: ObjectiveState, *, visible: bool
-    ) -> JsonObject:
+    def _objective_json(self, obj: ObjectiveState, *, visible: bool) -> JsonObject:
         result = obj.spec.to_dict()
-        result.update({
-            "inventory": stock_json(obj.inventory) if visible else None,
-            "work_done": obj.work_done if visible else None,
-            "supplied": obj.supplied if visible else None,
-            "status": obj.status,
-            "observed_tick": self.tick if visible else None,
-            "current": visible,
-        })
+        result.update(
+            {
+                "inventory": stock_json(obj.inventory) if visible else None,
+                "work_done": obj.work_done if visible else None,
+                "supplied": obj.supplied if visible else None,
+                "status": obj.status,
+                "observed_tick": self.tick if visible else None,
+                "current": visible,
+            }
+        )
         return result
 
     def _refresh_visibility(self) -> None:
@@ -248,7 +275,8 @@ class WorldLabAuthority:
         for id, obj in self._objectives.items():
             remembered = self._known_objectives.get(id)
             projection = (
-                deepcopy(remembered) if remembered is not None
+                deepcopy(remembered)
+                if remembered is not None
                 else self._objective_json(obj, visible=False)
             )
             projection["current"] = obj.spec.position in self._visible
@@ -256,55 +284,111 @@ class WorldLabAuthority:
             projection["status"] = obj.status
             objectives.append(projection)
         return {
-            "schema": "ttt.worldlab.observation", "version": 1,
-            "scenario_id": self.scenario.id, "title": self.scenario.title,
-            "tick": self.tick, "generation": self.generation,
-            "width": self.scenario.width, "height": self.scenario.height,
-            "max_ticks": self.scenario.max_ticks, "status": self.status,
+            "schema": "ttt.worldlab.observation",
+            "version": 1,
+            "scenario_id": self.scenario.id,
+            "title": self.scenario.title,
+            "tick": self.tick,
+            "generation": self.generation,
+            "width": self.scenario.width,
+            "height": self.scenario.height,
+            "max_ticks": self.scenario.max_ticks,
+            "status": self.status,
             "units": [self._unit_json(u) for u in self._units.values()],
-            "cells": cells, "objectives": objectives,
-            "feedback": deepcopy(self._feedback),
-            "events": deepcopy([
-                e for e in self._step_events if e["visibility"] == "commander"
-            ]),
+            "cells": cells,
+            "objectives": objectives,
+            "feedback": _copy_records(self._feedback),
+            "events": _copy_records(
+                [e for e in self._step_events if e["visibility"] == "commander"]
+            ),
         }
 
-    def private_snapshot(self) -> JsonObject:
-        """Full observer/replay snapshot. Never use as commander input."""
+    def _snapshot(self, *, history: bool) -> JsonObject:
         return {
-            "schema": "ttt.worldlab.state", "version": 1,
+            "schema": "ttt.worldlab.state",
+            "version": 1,
             "scenario_id": self.scenario.id,
-            "scenario_hash": self.scenario.content_hash(),
-            "title": self.scenario.title, "tick": self.tick,
+            "scenario_hash": self._scenario_hash,
+            "title": self.scenario.title,
+            "tick": self.tick,
             "generation": self.generation,
-            "width": self.scenario.width, "height": self.scenario.height,
-            "max_ticks": self.scenario.max_ticks, "status": self.status,
+            "width": self.scenario.width,
+            "height": self.scenario.height,
+            "max_ticks": self.scenario.max_ticks,
+            "status": self.status,
             "units": [self._unit_json(u) for u in self._units.values()],
             "cells": [
                 self._cell_json(p)
                 for p in sorted(self._cells, key=lambda p: (p[1], p[0]))
             ],
             "objectives": [
-                self._objective_json(o, visible=True)
-                for o in self._objectives.values()
+                self._objective_json(o, visible=True) for o in self._objectives.values()
             ],
-            "events": deepcopy(self._events),
+            "events": _copy_records(self._events) if history else [],
+            "event_count": len(self._events),
+            "event_history_hash": self._event_history_hash,
             "scheduled_events": [e.to_dict() for e in self.scenario.events],
-            "fired_events": sorted(self._fired_events),
-            "seen_action_ids": sorted(self._seen_ids),
+            "fired_events": [event_id for event_id in sorted(self._fired_events)],
+            "seen_action_ids": [action_id for action_id in sorted(self._seen_ids)],
             "pending": [
                 {
-                    "unit_id": id, "action": unit.order.to_dict(),
+                    "unit_id": id,
+                    "action": unit.order.to_dict(),
                     "remaining": unit.remaining,
                 }
-                for id, unit in self._units.items() if unit.order is not None
+                for id, unit in self._units.items()
+                if unit.order is not None
             ],
             "resource_ledger": self.resource_ledger(),
             "commander_observation": self.commander_observation(),
         }
 
+    def private_snapshot(self) -> JsonObject:
+        """Full observer/replay snapshot. Never use as commander input."""
+        return self._snapshot(history=True)
+
     def state_hash(self) -> str:
-        return content_hash(self.private_snapshot())
+        """Bind current state and the full event hash chain without rehashing logs.
+
+        This versioned identity is distinct from hashing the verbose observer
+        snapshot. The latter includes the event text for independent readback;
+        this identity commits to the identical history via its chain digest and
+        count, avoiding quadratic full-log copying on each tick.
+        """
+        return json_hash(
+            {
+                "schema": "ttt.worldlab.state-identity",
+                "version": 1,
+                "state": self._snapshot(history=False),
+            }
+        )
+
+    def fork(self) -> WorldLabAuthority:
+        """Detach current state while sharing immutable historical event records.
+
+        Event dictionaries are append-only implementation details and never
+        escape without a deep copy. Each branch gets its own event list, digest,
+        counters, observations and mutable world state; validated Scenario and
+        existing event values can therefore be shared safely. This supports
+        transactional recording without quadratic history cloning.
+        """
+        branch = copy(self)
+        branch._cells = deepcopy(self._cells)
+        branch._units = deepcopy(self._units)
+        branch._objectives = deepcopy(self._objectives)
+        branch._events = self._events.copy()
+        branch._step_events = deepcopy(self._step_events)
+        branch._feedback = deepcopy(self._feedback)
+        branch._known_cells = deepcopy(self._known_cells)
+        branch._known_objectives = deepcopy(self._known_objectives)
+        branch._visible = self._visible.copy()
+        branch._extra_visible = self._extra_visible.copy()
+        branch._seen_ids = self._seen_ids.copy()
+        branch._fired_events = self._fired_events.copy()
+        branch._consumed = self._consumed.copy()
+        branch._destroyed = self._destroyed.copy()
+        branch._initial_resources = self._initial_resources.copy()
+        return branch
 
     def _receipt(
         self, action: Action | None, code: str, message: str, index: int = 0
@@ -314,7 +398,9 @@ class WorldLabAuthority:
             "unit_id": action.unit_id if action else "unknown",
             "op": action.op if action else "invalid",
             "accepted": code == "ACCEPTED",
-            "code": code, "message": message, "tick": self.tick,
+            "code": code,
+            "message": message,
+            "tick": self.tick,
             "generation": self.generation,
         }
 
@@ -359,8 +445,7 @@ class WorldLabAuthority:
             if obj.status in {"complete", "failed"}:
                 return "TARGET_COMPLETE", "That objective no longer accepts work."
             if action.op == "work" and any(
-                self._objectives[p].status != "complete"
-                for p in obj.spec.prerequisites
+                self._objectives[p].status != "complete" for p in obj.spec.prerequisites
             ):
                 return "DEPENDENCY_UNMET", "Complete declared prerequisites first."
             if action.op == "deposit":
@@ -383,8 +468,11 @@ class WorldLabAuthority:
 
     def _accept(self, unit: UnitState, action: Action) -> None:
         self._emit(
-            "command-dispatched", unit=unit, action=action,
-            position=unit.position, message="Validated command dispatched.",
+            "command-dispatched",
+            unit=unit,
+            action=action,
+            position=unit.position,
+            message="Validated command dispatched.",
             data={"op": action.op},
         )
         if action.op == "cancel":
@@ -392,7 +480,9 @@ class WorldLabAuthority:
             unit.order = None
             unit.remaining = 0
             self._emit(
-                "order-cancelled", unit=unit, action=action,
+                "order-cancelled",
+                unit=unit,
+                action=action,
                 position=unit.position,
                 message="The active order was cancelled; resources are retained.",
                 data={"previous_action_id": None if old is None else old.id},
@@ -401,31 +491,41 @@ class WorldLabAuthority:
             unit.order = action
             unit.remaining = (
                 MOVE_COST[self._cells[action.target].terrain]
-                if action.target is not None else 1
+                if action.target is not None
+                else 1
             )
 
     def _failed(
-        self, unit: UnitState, code: str, message: str,
-        *, position: Position | None = None,
+        self,
+        unit: UnitState,
+        code: str,
+        message: str,
+        *,
+        position: Position | None = None,
     ) -> None:
         assert unit.order is not None
         action = unit.order
         self._emit(
-            "execution-failed", unit=unit, action=action,
-            position=position or unit.position, code=code, message=message,
+            "execution-failed",
+            unit=unit,
+            action=action,
+            position=position or unit.position,
+            code=code,
+            message=message,
             data={"op": action.op, "target_id": action.target_id},
         )
         unit.order = None
         unit.remaining = 0
 
-    def _complete(
-        self, unit: UnitState, data: JsonObject | None = None
-    ) -> None:
+    def _complete(self, unit: UnitState, data: JsonObject | None = None) -> None:
         assert unit.order is not None
         self._emit(
-            "execution-completed", unit=unit, action=unit.order,
+            "execution-completed",
+            unit=unit,
+            action=unit.order,
             position=unit.position,
-            message="The authority completed this order.", data=data,
+            message="The authority completed this order.",
+            data=data,
         )
         unit.order = None
         unit.remaining = 0
@@ -442,20 +542,20 @@ class WorldLabAuthority:
                 else:
                     cell.terrain = event.value
                 self._emit(
-                    "environment-changed", position=point,
+                    "environment-changed",
+                    position=point,
                     message="An environmental change occurred at this tile.",
                     data={"change": event.kind, "value": event.value},
                 )
             if event.announcement is not None:
-                self._emit(
-                    "announcement", message=event.announcement, public=True
-                )
+                self._emit("announcement", message=event.announcement, public=True)
         for point, cell in self._cells.items():
             if cell.hazard == "fire" and cell.resources.get("timber", 0) > 0:
                 cell.resources["timber"] -= 1
                 self._destroyed["timber"] += 1
                 self._emit(
-                    "resource-destroyed", position=point,
+                    "resource-destroyed",
+                    position=point,
                     message="Fire consumed one timber.",
                     data={"resource": "timber", "amount": 1},
                 )
@@ -466,7 +566,9 @@ class WorldLabAuthority:
             if actual:
                 unit.energy -= actual
                 self._emit(
-                    "exposure", unit=unit, position=unit.position,
+                    "exposure",
+                    unit=unit,
+                    position=unit.position,
                     message="Environmental exposure reduced unit energy.",
                     data={"hazard": hazard, "energy_lost": actual},
                 )
@@ -481,7 +583,9 @@ class WorldLabAuthority:
             self._extra_visible.add(action.target)
             if not cell.passable:
                 self._failed(
-                    unit, "BLOCKED", "The attempted route is now impassable.",
+                    unit,
+                    "BLOCKED",
+                    "The attempted route is now impassable.",
                     position=action.target,
                 )
                 return
@@ -494,12 +598,12 @@ class WorldLabAuthority:
             unit.remaining -= 1
             if unit.remaining <= 0:
                 unit.position = action.target
-                self._complete(
-                    unit, {"op": "move", "target": pos_json(unit.position)}
-                )
+                self._complete(unit, {"op": "move", "target": pos_json(unit.position)})
             else:
                 self._emit(
-                    "movement-progress", unit=unit, action=action,
+                    "movement-progress",
+                    unit=unit,
+                    action=action,
                     position=unit.position,
                     message="Movement is still in progress.",
                 )
@@ -510,7 +614,8 @@ class WorldLabAuthority:
                 self._failed(unit, "ENERGY_DEPLETED", "Collection needs energy.")
             elif cell.resources.get(action.resource, 0) < action.amount:
                 self._failed(
-                    unit, "RESOURCE_DEPLETED",
+                    unit,
+                    "RESOURCE_DEPLETED",
                     "The material was depleted after dispatch.",
                 )
             elif sum(unit.cargo.values()) + action.amount > unit.spec.capacity:
@@ -524,8 +629,12 @@ class WorldLabAuthority:
                 )
                 unit.energy -= 1
                 self._complete(
-                    unit, {"op": "gather", "resource": action.resource,
-                           "amount": action.amount},
+                    unit,
+                    {
+                        "op": "gather",
+                        "resource": action.resource,
+                        "amount": action.amount,
+                    },
                 )
         elif action.op == "deposit":
             assert action.resource is not None and action.amount is not None
@@ -534,12 +643,14 @@ class WorldLabAuthority:
             need = dict(obj.spec.requires).get(action.resource, 0)
             if obj.status in {"complete", "failed"} or obj.supplied:
                 self._failed(
-                    unit, "TARGET_STATE_CHANGED",
+                    unit,
+                    "TARGET_STATE_CHANGED",
                     "The objective no longer accepts cargo.",
                 )
             elif obj.inventory.get(action.resource, 0) + action.amount > need:
                 self._failed(
-                    unit, "TARGET_SATURATED",
+                    unit,
+                    "TARGET_SATURATED",
                     "Another delivery filled the remaining demand.",
                 )
             elif unit.cargo.get(action.resource, 0) < action.amount:
@@ -552,8 +663,13 @@ class WorldLabAuthority:
                     obj.inventory.get(action.resource, 0) + action.amount
                 )
                 self._complete(
-                    unit, {"op": "deposit", "objective_id": action.target_id,
-                           "resource": action.resource, "amount": action.amount},
+                    unit,
+                    {
+                        "op": "deposit",
+                        "objective_id": action.target_id,
+                        "resource": action.resource,
+                        "amount": action.amount,
+                    },
                 )
         elif action.op == "transfer":
             assert action.resource is not None and action.amount is not None
@@ -561,7 +677,8 @@ class WorldLabAuthority:
             other = self._units[action.target_id]
             if distance(unit.position, other.position) > 1:
                 self._failed(
-                    unit, "OUT_OF_RANGE",
+                    unit,
+                    "OUT_OF_RANGE",
                     "The receiving unit moved before transfer.",
                 )
             elif sum(other.cargo.values()) + action.amount > other.spec.capacity:
@@ -578,8 +695,13 @@ class WorldLabAuthority:
                     other.cargo.get(action.resource, 0) + action.amount
                 )
                 self._complete(
-                    unit, {"op": "transfer", "target_id": action.target_id,
-                           "resource": action.resource, "amount": action.amount},
+                    unit,
+                    {
+                        "op": "transfer",
+                        "target_id": action.target_id,
+                        "resource": action.resource,
+                        "amount": action.amount,
+                    },
                 )
         elif action.op == "rest":
             regained = min(4, unit.spec.max_energy - unit.energy)
@@ -587,9 +709,7 @@ class WorldLabAuthority:
             self._complete(unit, {"op": "rest", "energy_gained": regained})
         elif action.op == "scout":
             if unit.energy < 1:
-                self._failed(
-                    unit, "ENERGY_DEPLETED", "Reconnaissance needs energy."
-                )
+                self._failed(unit, "ENERGY_DEPLETED", "Reconnaissance needs energy.")
             else:
                 unit.energy -= 1
                 self._extra_visible.update(
@@ -607,66 +727,68 @@ class WorldLabAuthority:
                 if distance(point, obj.spec.position) <= 2 and cell.hazard == "fire":
                     cell.hazard = "clear"
                     self._emit(
-                        "environment-changed", position=point,
+                        "environment-changed",
+                        position=point,
                         message="The completed firebreak cleared this fire.",
                         data={"change": "hazard", "value": "clear"},
                     )
         self._emit(
-            "objective-completed", position=obj.spec.position, public=True,
+            "objective-completed",
+            position=obj.spec.position,
+            public=True,
             message=f"Mission objective completed: {obj.spec.name}.",
             data={"objective_id": obj.spec.id, "kind": obj.spec.kind},
         )
         for unit in self._units.values():
             if (
-                unit.order is not None and unit.order.op == "work"
+                unit.order is not None
+                and unit.order.op == "work"
                 and unit.order.target_id == obj.spec.id
             ):
-                self._complete(
-                    unit, {"op": "work", "objective_id": obj.spec.id}
-                )
+                self._complete(unit, {"op": "work", "objective_id": obj.spec.id})
 
     def _work(self) -> None:
         for obj in self._objectives.values():
             if obj.status in {"complete", "failed"}:
                 continue
             if any(
-                self._objectives[p].status != "complete"
-                for p in obj.spec.prerequisites
+                self._objectives[p].status != "complete" for p in obj.spec.prerequisites
             ):
                 continue
             workers = [
-                unit for unit in self._units.values()
-                if unit.order is not None and unit.order.op == "work"
+                unit
+                for unit in self._units.values()
+                if unit.order is not None
+                and unit.order.op == "work"
                 and unit.order.target_id == obj.spec.id
             ]
             for unit in tuple(workers):
                 if unit.energy < 1:
                     self._failed(
-                        unit, "ENERGY_DEPLETED",
+                        unit,
+                        "ENERGY_DEPLETED",
                         "Work stopped; rest and reassign.",
                     )
                     workers.remove(unit)
             resources_ready = obj.supplied or all(
                 obj.inventory.get(r, 0) >= amount for r, amount in obj.spec.requires
             )
-            labour_ready = (
-                obj.spec.work_required == 0
-                or (
-                    len(workers) >= obj.spec.required_workers
-                    and any(
-                        obj.spec.required_capability in CAPABILITIES[u.spec.role]
-                        for u in workers
-                    )
+            labour_ready = obj.spec.work_required == 0 or (
+                len(workers) >= obj.spec.required_workers
+                and any(
+                    obj.spec.required_capability in CAPABILITIES[u.spec.role]
+                    for u in workers
                 )
             )
             if not resources_ready or not labour_ready:
-                reason = (
-                    "AWAITING_SUPPLIES" if not resources_ready else "AWAITING_TEAM"
-                )
+                reason = "AWAITING_SUPPLIES" if not resources_ready else "AWAITING_TEAM"
                 for unit in workers:
                     self._emit(
-                        "work-waiting", unit=unit, action=unit.order,
-                        position=unit.position, code=reason,
+                        "work-waiting",
+                        unit=unit,
+                        action=unit.order,
+                        position=unit.position,
+                        code=reason,
                         message="Work is waiting for declared prerequisites.",
                         data={"objective_id": obj.spec.id},
                     )
@@ -678,7 +800,8 @@ class WorldLabAuthority:
                 obj.supplied = True
                 obj.status = "active"
                 self._emit(
-                    "supplies-committed", position=obj.spec.position,
+                    "supplies-committed",
+                    position=obj.spec.position,
                     message="The objective committed its delivered supplies.",
                     data={"objective_id": obj.spec.id},
                 )
@@ -689,7 +812,9 @@ class WorldLabAuthority:
             obj.work_done += len(contributing)
             if contributing:
                 self._emit(
-                    "work-progress", position=obj.spec.position, public=True,
+                    "work-progress",
+                    position=obj.spec.position,
+                    public=True,
                     message="Coordinated work advanced the objective.",
                     data={
                         "objective_id": obj.spec.id,
@@ -709,18 +834,18 @@ class WorldLabAuthority:
             ):
                 obj.status = "failed"
                 self._emit(
-                    "objective-failed", position=obj.spec.position, public=True,
+                    "objective-failed",
+                    position=obj.spec.position,
+                    public=True,
                     code="DEADLINE_MISSED",
                     message="A declared objective deadline elapsed.",
                     data={"objective_id": obj.spec.id},
                 )
                 for unit in self._units.values():
-                    if (
-                        unit.order is not None
-                        and unit.order.target_id == obj.spec.id
-                    ):
+                    if unit.order is not None and unit.order.target_id == obj.spec.id:
                         self._failed(
-                            unit, "DEADLINE_MISSED",
+                            unit,
+                            "DEADLINE_MISSED",
                             "The objective deadline elapsed.",
                         )
         if all(o.status == "complete" for o in self._objectives.values()):
@@ -753,24 +878,30 @@ class WorldLabAuthority:
         parsed: list[tuple[int, Action]] = []
         for index, raw in enumerate(actions):
             try:
-                parsed.append((
-                    index,
-                    Action.from_dict(raw, self.scenario.width, self.scenario.height),
-                ))
+                parsed.append(
+                    (
+                        index,
+                        Action.from_dict(
+                            raw, self.scenario.width, self.scenario.height
+                        ),
+                    )
+                )
             except (WorldLabError, TypeError):
-                self._feedback.append(self._receipt(
-                    None, "INVALID_ACTION", "Action violates the bounded schema.",
-                    index,
-                ))
+                self._feedback.append(
+                    self._receipt(
+                        None,
+                        "INVALID_ACTION",
+                        "Action violates the bounded schema.",
+                        index,
+                    )
+                )
         unit_counts: dict[str, int] = {}
         id_counts: dict[str, int] = {}
         for _, action in parsed:
             unit_counts[action.unit_id] = unit_counts.get(action.unit_id, 0) + 1
             id_counts[action.id] = id_counts.get(action.id, 0) + 1
         accepted: list[Action] = []
-        for _, action in sorted(
-            parsed, key=lambda pair: (pair[1].unit_id, pair[1].id)
-        ):
+        for _, action in sorted(parsed, key=lambda pair: (pair[1].unit_id, pair[1].id)):
             error: tuple[str, str] | None
             if action.id in self._seen_ids or id_counts[action.id] > 1:
                 error = "DUPLICATE_ACTION", "Action IDs may be used only once."
@@ -783,9 +914,9 @@ class WorldLabAuthority:
                 self._feedback.append(self._receipt(action, *error))
             else:
                 accepted.append(action)
-                self._feedback.append(self._receipt(
-                    action, "ACCEPTED", "Command admitted for execution."
-                ))
+                self._feedback.append(
+                    self._receipt(action, "ACCEPTED", "Command admitted for execution.")
+                )
         for action in accepted:
             self._accept(self._units[action.unit_id], action)
         self.tick += 1
@@ -796,10 +927,12 @@ class WorldLabAuthority:
         self._work()
         self._finish_tick()
         return {
-            "tick": self.tick, "generation": self.generation,
-            "results": deepcopy(self._feedback),
-            "events": deepcopy(self._step_events),
+            "tick": self.tick,
+            "generation": self.generation,
+            "results": _copy_records(self._feedback),
+            "events": _copy_records(self._step_events),
             "observation": self.commander_observation(),
-            "done": self.done, "success": self.success,
+            "done": self.done,
+            "success": self.success,
             "state_hash": self.state_hash(),
         }

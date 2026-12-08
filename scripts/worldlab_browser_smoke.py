@@ -21,7 +21,7 @@ from techrotic_training_triumvirate.worldlab.observatory import (  # noqa: E402
 from techrotic_training_triumvirate.worldlab.replay import verify_replay  # noqa: E402
 
 
-def run(output: Path) -> dict[str, object]:
+def run(output: Path, browser_executable: str | None = None) -> dict[str, object]:
     output.mkdir(parents=True, exist_ok=False)
     session = ObservatorySession(scenario_id="floodplain-relief", seed=24301)
     server = create_server(session, port=0)
@@ -32,7 +32,8 @@ def run(output: Path) -> dict[str, object]:
     checks: list[str] = []
     try:
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch()
+            browser = playwright.chromium.launch(executable_path=browser_executable)
+            browser_version = browser.version
             page = browser.new_page(viewport={"width": 1440, "height": 1000})
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto(address, wait_until="networkidle")
@@ -118,6 +119,7 @@ def run(output: Path) -> dict[str, object]:
         result: dict[str, object] = {
             "passed": True,
             "checks": checks,
+            "browser_version": browser_version,
             "browser_errors": errors,
             "replay_verification": verified,
             "model_executed": False,
@@ -136,8 +138,9 @@ def run(output: Path) -> dict[str, object]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--browser-executable")
     args = parser.parse_args()
-    print(json.dumps(run(args.output), sort_keys=True))
+    print(json.dumps(run(args.output, args.browser_executable), sort_keys=True))
 
 
 if __name__ == "__main__":

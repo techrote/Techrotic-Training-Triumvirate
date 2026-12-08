@@ -301,9 +301,9 @@ class ScriptedCommander:
             elif staged < focus.required_workers:
                 tasks[unit.id] = _Task("work", focus.id, focus.position)
                 staged += 1
-            elif any(amount > 0 for amount in missing.values()):
-                tasks[unit.id] = _Task("explore", focus.id)
-            elif self.doctrine.style == "pathfinder" and unit.role == "scout":
+            elif any(amount > 0 for amount in missing.values()) or (
+                self.doctrine.style == "pathfinder" and unit.role == "scout"
+            ):
                 tasks[unit.id] = _Task("explore", focus.id)
             else:
                 tasks[unit.id] = _Task("work", focus.id, focus.position)
@@ -440,9 +440,9 @@ class ScriptedCommander:
     def _unknown_near(self, view: ObservationView, point: Position) -> int:
         return sum(
             1
-            for x in range(max(0, point[0] - 3), min(view.width, point[0] + 4))
-            for y in range(max(0, point[1] - 3), min(view.height, point[1] + 4))
-            if abs(x - point[0]) + abs(y - point[1]) <= 3 and (x, y) not in view.cells
+            for x in range(max(0, point[0] - 5), min(view.width, point[0] + 6))
+            for y in range(max(0, point[1] - 5), min(view.height, point[1] + 6))
+            if abs(x - point[0]) + abs(y - point[1]) <= 5 and (x, y) not in view.cells
         )
 
     def _scout(self, view: ObservationView, unit: UnitView) -> JsonObject | None:
@@ -467,8 +467,11 @@ class ScriptedCommander:
             or point == unit.position
         }
         route = self._route(view, unit.position, goals)
-        if route is None or not route[1]:
-            return self._explore(view, unit)
+        if route is None:
+            recheck = self._recheck_obstacle(view, unit, target)
+            return recheck if recheck is not None else self._explore(view, unit)
+        if not route[1]:
+            return self._action(view, unit, "wait")
         _, path = route
         next_point = path[0]
         if self.doctrine.style == "pathfinder" or next_point not in view.cells:
@@ -483,6 +486,27 @@ class ScriptedCommander:
             self._resting.add(unit.id)
             return self._action(view, unit, "rest")
         return self._action(view, unit, "move", target=list(next_point))
+
+    def _recheck_obstacle(
+        self, view: ObservationView, unit: UnitView, target: Position
+    ) -> JsonObject | None:
+        """A remembered blockage is a belief, not a permanent map edit."""
+        options: list[tuple[int, Position, tuple[Position, ...]]] = []
+        for point, cell in view.cells.items():
+            if cell.passable or view.tick - cell.observed_tick < 5:
+                continue
+            approaches = {
+                neighbor for neighbor in _neighbors(point, view)
+                if self._tile_cost(view, neighbor) is not None
+            }
+            route = self._route(view, unit.position, approaches)
+            if route is not None and route[1]:
+                score = route[0] + _distance(point, target)
+                options.append((score, point, route[1]))
+        if not options:
+            return None
+        _, _, path = min(options)
+        return self._action(view, unit, "move", target=list(path[0]))
 
     def _explore(self, view: ObservationView, unit: UnitView) -> JsonObject:
         scout = self._scout(view, unit)
@@ -526,7 +550,9 @@ class ScriptedCommander:
             text = {
                 "steward": "The receipt is our map, not our pride.",
                 "pathfinder": "A wall is useful news. Find the next opening.",
-                "quartermaster": "Correction entered. We do not spend twice on a guess.",
+                "quartermaster": (
+                    "Correction entered. We do not spend twice on a guess."
+                ),
             }[style]
             text += f" Observed {latest['code']}; replanning."
             intent = "recovery"
@@ -548,10 +574,13 @@ class ScriptedCommander:
         else:
             text = "No currently actionable objective is visible. Awaiting authority."
             intent = "request"
+        unit_ids: list[JsonValue] = [
+            unit_id for unit_id in sorted({str(action["unit_id"]) for action in actions})
+        ]
         return [{
             "channel": "team", "intent": intent, "text": text[:512],
             "objective_id": None if focus is None else focus.id,
-            "unit_ids": sorted({str(action["unit_id"]) for action in actions}),
+            "unit_ids": unit_ids,
         }]
 
 

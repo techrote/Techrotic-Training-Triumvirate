@@ -16,7 +16,9 @@ from techrotic_training_triumvirate.worldlab.replay import verify_replay
 
 
 @pytest.mark.parametrize("scenario_id", SCENARIOS)
-def test_control_run_has_actual_replay_and_deterministic_outcome(scenario_id: str) -> None:
+def test_control_run_has_actual_replay_and_deterministic_outcome(
+    scenario_id: str,
+) -> None:
     kwargs = {
         "seed": 24301,
         "style": "steward",

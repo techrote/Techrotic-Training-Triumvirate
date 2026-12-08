@@ -32,6 +32,8 @@ Always read `AGENTS.md` first. Then read the issue's **Required reading** list. 
 | [20-experiment-orchestration.md](20-experiment-orchestration.md) | Deterministic SQLite/WAL experiment controller, worker containment, diagnostics and simulation boundaries |
 | [21-commander-repair.md](21-commander-repair.md) | TITAN-only continuation toward a trained commander passing the unchanged gates |
 
+| [22-commander-world-laboratory.md](22-commander-world-laboratory.md) | Separate model-free experimental worlds, commander cognition, local observatory and verified replay |
+
 ## Initial programme outcome
 
 The initial implementation and evidence programme is complete, including the

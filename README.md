@@ -55,6 +55,23 @@ readiness or broad personality/tactical generalization.
 - [Native pilot execution](docs/rag/18-pilot-execution.md)
 - [Final admission rules and readback](docs/rag/19-final-admission.md)
 
+## Experimental commander worlds
+
+The separately reviewable **Commander World Laboratory** adds four fictional
+logistics environments with terrain, scarce supplies, cooperative projects,
+exploration, weather and recoverable execution failures. Its local browser
+observatory supports manual orders, three explicitly scripted commander styles,
+scenario editing and independently verified replay.
+
+Start with [the world laboratory guide](docs/WORLDLAB.md). On Windows, run
+**000PLAY-WORLDLAB.bat** with Python 3.12 or 3.13 installed. The laboratory has no
+third-party runtime dependencies and no model execution or training path.
+
+This is an **experimental / Draft / HOLD** candidate. It preserves the admitted
+commander, the original negative evidence, the original qualification gates and
+PR #48's training pause fence. Its new protocol does not silently extend the
+trained commander's admitted observation/action surface.
+
 ## Development
 
 The root package is deliberately lightweight: the runtime has no third-party dependencies and supports Python 3.12–3.13.

@@ -25,7 +25,7 @@ STYLES = ("steward", "pathfinder", "quartermaster")
 
 def _objects(value: object) -> list[JsonObject]:
     if not isinstance(value, list):
-        return []
+        raise ValueError("expected an array of authoritative records")
     return [object_value(item, "record") for item in value]
 
 
@@ -72,10 +72,9 @@ def run_control(
     objectives = _objects(final.get("objectives"))
     completed = sum(item.get("status") == "complete" for item in objectives)
     # Authoritative objective state is the final source of completion metrics.
-    if objectives:
-        total = len(objectives)
-    else:
-        total = len(scenario.objectives)
+    if len(objectives) != len(scenario.objectives):
+        raise ValueError("final objective count differs from the scenario")
+    total = len(objectives)
     pending: dict[str, list[int]] = {}
     recovered = 0
     failures_with_unit = 0
@@ -83,14 +82,20 @@ def run_control(
     # progress for the SAME UNIT after an execution failure, never mere acceptance.
     for event in all_events:
         unit_id = event.get("unit_id")
-        if not isinstance(unit_id, str):
-            continue
-        kind = event.get("kind")
-        if kind == "execution-failed":
+        kind = str(event.get("kind", "UNKNOWN"))
+        data = object_value(event.get("data", {}), "event data")
+        if kind == "execution-failed" and isinstance(unit_id, str):
             pending.setdefault(unit_id, []).append(len(pending.get(unit_id, [])))
             failures_with_unit += 1
-        elif kind in {"unit-moved", "move-completed", "work-progress", "objective-completed"}:
+        elif (
+            kind == "execution-completed"
+            and data.get("op") in {"move", "work"}
+            and isinstance(unit_id, str)
+        ):
             recovered += len(pending.pop(unit_id, []))
+        elif kind == "work-progress" and isinstance(data.get("workers"), list):
+            for worker_id in cast(list[JsonValue], data["workers"]):
+                recovered += len(pending.pop(str(worker_id), []))
     summary: JsonObject = {
         "scenario_id": scenario_id,
         "scenario_sha256": scenario.content_hash(),
@@ -102,6 +107,10 @@ def run_control(
         "objectives": total,
         "success": final.get("status") == "success",
         "done": final.get("status") != "running",
+        "execution_turn_budget": turns,
+        "termination": (
+            final.get("status") if final.get("status") != "running" else "budget-exhausted"
+        ),
         "accepted_commands": accepted,
         "rejections": dict(sorted(rejected.items())),
         "execution_failures": dict(sorted(failures.items())),
@@ -137,6 +146,7 @@ def qualify_worldlab(
         raise ValueError("provide 1..8 distinct seeds")
     for seed in seeds:
         integer(seed, "seed", 0, 2**31 - 1)
+    source_before = runtime_source_identity(code_revision)
     output.mkdir(parents=True, exist_ok=False)
     summaries: list[JsonValue] = []
     for scenario_id in SCENARIOS:
@@ -155,14 +165,19 @@ def qualify_worldlab(
                 )
                 summary["replay_file"] = name
                 summaries.append(summary)
+    source_after = runtime_source_identity(code_revision)
+    if source_before != source_after:
+        raise ValueError("executing source changed during the matrix; report refused")
     report: JsonObject = {
         "schema": "ttt.worldlab.software_qualification",
         "version": 1,
         "disposition": "EXPERIMENTAL-DRAFT-HOLD",
-        "source_identity": runtime_source_identity(code_revision),
+        "source_identity": source_before,
+        "source_unchanged_during_run": True,
         "config": {"seeds": list(seeds), "turns": turns, "styles": list(STYLES)},
         "cases": summaries,
         "cases_executed": len(summaries),
+        "successful_cases": sum(case.get("success") is True for case in _objects(summaries)),
         "model_executed": False,
         "admission_eligible": False,
         "scope": "fresh public authored worlds and deterministic scripted controls",
