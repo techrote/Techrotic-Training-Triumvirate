@@ -24,6 +24,7 @@
   };
   let state = null;
   let token = "";
+  let refreshSequence = 0;
   let view = "commander";
   let busy = false;
   let running = false;
@@ -72,7 +73,21 @@
     return value;
   }
   async function refresh() {
-    state = await api("/api/state?view=" + view);
+    const requestedView = view;
+    const sequence = ++refreshSequence;
+    let nextState;
+    try {
+      nextState = await api("/api/state?view=" + requestedView);
+    } catch (error) {
+      // A slow response or error from a superseded view must not relabel or
+      // interrupt the current surface. In particular, observer data must never
+      // overwrite a newer commander projection after rapid toggle clicks.
+      if (sequence === refreshSequence && requestedView === view) throw error;
+      return;
+    }
+    if (sequence !== refreshSequence || requestedView !== view) return;
+    if (nextState.view !== requestedView) throw new Error("Authority returned a mismatched information surface.");
+    state = nextState;
     token = state.csrf_token;
     if (!selectedUnit || !list(state.world.units).some(unit => unit.id === selectedUnit)) {
       selectedUnit = list(state.world.units)[0]?.id || null;
