@@ -554,7 +554,7 @@ def read_observation(value: object) -> ObservationView:
         _int(receipt["generation"], "receipt.generation", 0, generation)
         feedback.append(receipt)
     events: list[JsonObject] = []
-    for item in _array(raw["events"], "events", 128):
+    for item in _array(raw["events"], "events", 1024):
         event = _object(item, "event")
         _keys(
             event,
@@ -583,6 +583,22 @@ def read_observation(value: object) -> ObservationView:
                       "previous_action_id", "change", "value", "energy_lost",
                       "energy_gained", "kind"},
         )
+        for key, item_value in data.items():
+            if key in {"target", "from", "to"}:
+                _position(item_value, f"event.data.{key}", width, height)
+            elif key == "workers":
+                _ids(item_value, "event.data.workers")
+            elif key in {"requires", "inventory"}:
+                _stock(item_value, f"event.data.{key}")
+            elif key in {
+                "amount", "work_done", "required_workers",
+                "energy_lost", "energy_gained",
+            }:
+                _int(item_value, f"event.data.{key}", 0, 64)
+            elif item_value is None and key in {"target_id", "previous_action_id"}:
+                pass
+            else:
+                _text(item_value, f"event.data.{key}", 160)
         events.append(event)
     return ObservationView(
         scenario_id, tick, generation, width, height, max_ticks, status,
