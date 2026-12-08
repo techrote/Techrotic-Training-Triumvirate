@@ -24,6 +24,7 @@
   };
   let state = null;
   let token = "";
+  let refreshSequence = 0;
   let view = "commander";
   let busy = false;
   let running = false;
@@ -72,7 +73,21 @@
     return value;
   }
   async function refresh() {
-    state = await api("/api/state?view=" + view);
+    const requestedView = view;
+    const sequence = ++refreshSequence;
+    let nextState;
+    try {
+      nextState = await api("/api/state?view=" + requestedView);
+    } catch (error) {
+      // A slow response or error from a superseded view must not relabel or
+      // interrupt the current surface. In particular, observer data must never
+      // overwrite a newer commander projection after rapid toggle clicks.
+      if (sequence === refreshSequence && requestedView === view) throw error;
+      return;
+    }
+    if (sequence !== refreshSequence || requestedView !== view) return;
+    if (nextState.view !== requestedView) throw new Error("Authority returned a mismatched information surface.");
+    state = nextState;
     token = state.csrf_token;
     if (!selectedUnit || !list(state.world.units).some(unit => unit.id === selectedUnit)) {
       selectedUnit = list(state.world.units)[0]?.id || null;
@@ -134,6 +149,7 @@
     $("step-button").disabled = !state || busy || Boolean(ended);
     $("wait-button").disabled = !state || busy || replay || Boolean(ended);
     $("reset-button").disabled = busy;
+    $("preset-reload").disabled = busy || !catalogue.some(item => item.id === $("scenario-select").value);
     $("queue-button").disabled = !state || busy || replay || Boolean(ended);
     $("orders-submit").disabled = !state || busy || replay || Boolean(ended) || queued.size === 0;
     $("play-label").textContent = running ? "Pause" : (replay ? "Play replay" : "Run commander");
@@ -162,7 +178,7 @@
   function styleDescription() {
     text("style-description", styleDescriptions[$("style-select").value]);
   }
-  async function resetWorld() {
+  async function resetWorld(regenerate = false) {
     pause();
     if (!$("seed-input").checkValidity() || !Number.isSafeInteger(Number($("seed-input").value))) {
       showError("World seed must be an integer between 0 and 2147483647.");
@@ -176,7 +192,7 @@
       document.seed = seed;
       ok = await mutate("/api/scenario/apply", { scenario: document, style: $("style-select").value });
     } else {
-      ok = await mutate("/api/reset", { scenario_id: id, seed, style: $("style-select").value });
+      ok = await mutate("/api/reset", { scenario_id: id, seed, style: $("style-select").value, regenerate });
     }
     if (ok) {
       queued.clear();
@@ -249,7 +265,8 @@
       if (list(objective.prerequisites).length) {
         card.append(el("p", "objective-meta", "After: " + objective.prerequisites.join(", ")));
       }
-      if (stale) card.append(el("p", "objective-meta", "Last observed at tick " + objective.observed_tick));
+      if (stale) card.append(el("p", "objective-meta", objective.observed_tick == null
+        ? "Not yet observed" : "Last observed at tick " + objective.observed_tick));
       const track = el("div", "progress-track");
       const fill = el("div", "progress-fill" + (objective.status === "complete" ? " complete" : ""));
       fill.style.width = (objective.status === "complete" ? 100 : clamp(Number(work) / Math.max(1, target) * 100, 0, 100) || 0) + "%";
@@ -340,7 +357,9 @@
       pair(container, "Resources", resources(item.resources));
       pair(container, "Hazard", item.hazard);
     }
-    if (item.current === false) container.append(el("p", "inspector-warning", "Remembered observation from tick " + item.observed_tick + ". Conditions may have changed."));
+    if (item.current === false) container.append(el("p", "inspector-warning", item.observed_tick == null
+      ? "Not yet observed. Local quantities remain unknown."
+      : "Remembered observation from tick " + item.observed_tick + ". Conditions may have changed."));
   }
   function renderOrders() {
     const op = $("order-op").value;
@@ -418,9 +437,9 @@
     if (!state || !queued.size) return;
     pause();
     const generation = state.commander_observation.generation;
-    const actions = [...queued.values()].map(order => ({
+    const actions = [...queued.values()].map((order, index) => ({
       protocol: "ttt-worldlab-action-v1",
-      id: "manual-" + generation + "-" + order.unit_id,
+      id: "manual-" + generation + "-" + index,
       generation,
       ...order
     }));
@@ -842,6 +861,8 @@
     $("step-button").addEventListener("click", () => { pause(); void advance(); });
     $("wait-button").addEventListener("click", () => { pause(); void mutate("/api/step", { mode: "manual", actions: [] }); });
     $("reset-button").addEventListener("click", () => { void resetWorld().catch(showError); });
+    $("preset-reload").addEventListener("click", () => { void resetWorld(true).catch(showError); });
+    $("scenario-select").addEventListener("change", controls);
     $("style-select").addEventListener("change", styleDescription);
     $("view-commander").addEventListener("click", () => { void setView("commander"); });
     $("view-observer").addEventListener("click", () => { void setView("observer"); });

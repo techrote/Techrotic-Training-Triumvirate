@@ -17,6 +17,7 @@ from typing import Any, cast
 
 from ..schemas import canonical_json, content_hash
 from .authority import WorldLabAuthority
+from .cognition import DECISION_PROTOCOL, parse_decision
 from .model import Scenario
 
 REPLAY_SCHEMA = "ttt.worldlab.replay"
@@ -53,9 +54,7 @@ def _constant(value: str) -> None:
     raise ReplayError(f"non-finite JSON constant: {value}")
 
 
-def bounded_json(
-    value: object, *, max_bytes: int = MAX_REPLAY_BYTES
-) -> dict[str, Any]:
+def bounded_json(value: object, *, max_bytes: int = MAX_REPLAY_BYTES) -> dict[str, Any]:
     """Decode and detach bounded JSON, including for in-process callers."""
     decoded: object
     if isinstance(value, (str, bytes)):
@@ -157,30 +156,27 @@ def _submission(
         raise ReplayError("source must identify a model-free experimental proposal")
     _string(source_value["policy_id"], "source.policy_id")
     _string(source_value["policy_version"], "source.policy_version")
-    if len(communications) > 8:
-        raise ReplayError("at most eight communications are allowed per tick")
-    for communication in communications:
-        if not isinstance(communication, dict):
-            raise ReplayError("communications must be JSON objects")
-        required = {"channel", "text", "intent", "unit_ids"}
-        if not required <= set(communication) <= required | {"objective_id"}:
-            raise ReplayError("communication has missing or unknown fields")
-        if communication["channel"] != "team":
-            raise ReplayError("only the inert team communication channel is supported")
-        _string(communication["text"], "communication.text", maximum=1024)
-        _string(communication["intent"], "communication.intent", maximum=64)
-        units = communication["unit_ids"]
-        if not isinstance(units, list) or len(units) > 8:
-            raise ReplayError("communication.unit_ids must be an array of <= 8 ids")
-        for unit in units:
-            _string(unit, "communication.unit_id")
-        if communication.get("objective_id") is not None:
-            _string(communication["objective_id"], "communication.objective_id")
+    # Reuse the decision contract for inert communications and declared source.
+    # Empty actions here are intentional: malformed action proposals must reach
+    # the authority unchanged so their actual rejections can be recorded.
+    try:
+        checked = parse_decision(
+            {
+                "protocol": DECISION_PROTOCOL,
+                "id": "replay-metadata",
+                "generation": 0,
+                "actions": [],
+                "communications": list(communications),
+                "source": source_value,
+            }
+        )
+    except ValueError as exc:
+        raise ReplayError(f"invalid replay communication/source: {exc}") from exc
     return bounded_json(
         {
             "actions": list(actions),
-            "source": source_value,
-            "communications": list(communications),
+            "source": checked.source,
+            "communications": checked.communications,
         },
         max_bytes=128 * 1024,
     )
@@ -224,9 +220,7 @@ class ReplayRecorder:
         """Detached history; consumers cannot mutate the recording."""
         return copy.deepcopy(self._steps)
 
-    def history_summary(
-        self, cursor: int, *, observer: bool = False
-    ) -> dict[str, Any]:
+    def history_summary(self, cursor: int, *, observer: bool = False) -> dict[str, Any]:
         """Project display history without recopying every prior map.
 
         Full observations remain archived. A live display needs only the latest
@@ -237,9 +231,7 @@ class ReplayRecorder:
         events: dict[str, Any] = {}
         communications: list[dict[str, Any]] = []
         for frame in displayed[-32:]:
-            surface = (
-                frame["result"] if observer else frame["result"]["observation"]
-            )
+            surface = frame["result"] if observer else frame["result"]["observation"]
             for event in surface.get("events", []):
                 events[str(event.get("id") or content_hash(event))] = event
             for speech in frame["submission"]["communications"]:
@@ -264,9 +256,7 @@ class ReplayRecorder:
                 ),
                 "events": len(
                     (
-                        frame["result"]
-                        if observer
-                        else frame["result"]["observation"]
+                        frame["result"] if observer else frame["result"]["observation"]
                     ).get("events", [])
                 ),
                 "source": frame["submission"]["source"]["kind"],
@@ -293,7 +283,9 @@ class ReplayRecorder:
     ) -> dict[str, Any]:
         if self.step_count >= MAX_REPLAY_STEPS:
             raise ReplayError(f"recording reached its {MAX_REPLAY_STEPS}-tick limit")
-        submission = _submission(actions, source or MANUAL_SOURCE, communications)
+        submission = _submission(
+            actions, MANUAL_SOURCE if source is None else source, communications
+        )
         before_hash = content_hash(self.authority.commander_observation())
         # Publish only after the complete frame fits. Limits cannot leave a
         # simulation tick advanced without a corresponding durable record.
@@ -341,6 +333,8 @@ class VerifiedReplay:
 
     def to_dict(self) -> dict[str, Any]:
         archive = self.recorder.export()
+        if archive["recording_hash"] != self.recording_hash:
+            raise ReplayError("verified recording changed; perform fresh verification")
         failures = sum(
             1
             for step in archive["steps"]

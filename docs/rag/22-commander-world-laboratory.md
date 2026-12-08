@@ -33,8 +33,10 @@ separate behavioural qualification.
 | Current state identity | ttt.worldlab.state-identity, version 1 | State plus complete event-chain commitment |
 | Software report | ttt.worldlab.software_qualification, version 1 | Public experimental controls only |
 
-Scenario and action constructors revalidate Python dataclasses through the same
-strict loaders used for imported JSON. Unknown fields, versions, illegal types,
+Authority construction revalidates a supplied Scenario dataclass through the
+same strict loader used for imported JSON. Action dictionaries are validated by
+Action.from_dict at the step boundary; plain dataclass construction alone is not
+a validation boundary. Unknown fields, versions, illegal types,
 duplicate identities and invalid relationships refuse. Boolean values do not
 stand in for integers. Documents bound dimensions (at most 24 by 20), units (8),
 objectives (12), duration (512 ticks), stocks, action quantities and events.
@@ -108,11 +110,13 @@ while their admitted projections remain identical.
 
 CommanderMemory retains objective state, knowledge with observation age and
 source hash, intentions and actual failure evidence. Intentions do not update
-world facts. Memory diagnostics are not trusted restore files: restore a session
-by replaying observations and decisions. The three scripted doctrines vary
+world facts. Memory exports are diagnostics, not trusted restore files. Imported
+replays restore authority only; the observatory explicitly marks commander
+memory unavailable. The three scripted doctrines vary
 objective priorities, exploration, energy reserves and allocation preferences.
-Speech is bounded inert team communication. Only authority receipts establish
-acceptance, progress or completion.
+Speech is bounded inert team communication. Authority receipts establish command
+acceptance or rejection; authority events establish execution failure, progress
+or completion.
 
 RecordedCommander accepts exact observation-hash-bound decisions. It refuses
 missing records, stale generations and observation mismatches instead of

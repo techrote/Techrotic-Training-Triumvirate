@@ -18,8 +18,16 @@ from techrotic_training_triumvirate.schemas.base import canonical_json, content_
 
 from .model import ACTION_PROTOCOL as ACTION_PROTOCOL
 from .model import (
-    CAPABILITIES, HAZARDS, KINDS, MAX_HEIGHT, MAX_TICKS, MAX_WIDTH,
-    MOVE_COST, ROLES, TERRAINS, Action,
+    CAPABILITIES,
+    HAZARDS,
+    KINDS,
+    MAX_HEIGHT,
+    MAX_TICKS,
+    MAX_WIDTH,
+    MOVE_COST,
+    ROLES,
+    TERRAINS,
+    Action,
 )
 
 DECISION_PROTOCOL = "ttt-worldlab-decision-v1"
@@ -43,8 +51,11 @@ class CognitionError(ValueError):
 def _canonical_json(value: JsonValue) -> str:
     """Canonical bytes for already validated inert JSON, without renormalizing."""
     return json.dumps(
-        value, sort_keys=True, separators=(",", ":"),
-        ensure_ascii=False, allow_nan=False,
+        value,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+        allow_nan=False,
     )
 
 
@@ -71,7 +82,9 @@ def _bounded_json(value: object, *, max_bytes: int) -> JsonValue:
         if size > max_bytes:
             raise CognitionError("JSON input exceeds byte limit")
         try:
-            value = json.loads(value, object_pairs_hook=_pairs, parse_constant=_constant)
+            value = json.loads(
+                value, object_pairs_hook=_pairs, parse_constant=_constant
+            )
         except (ValueError, RecursionError) as exc:
             raise CognitionError("malformed or excessively nested JSON") from exc
     nodes = 0
@@ -198,9 +211,7 @@ def validate_action(value: object, *, generation: int | None = None) -> JsonObje
     return action.to_dict()
 
 
-def source_identity(
-    kind: str, policy_id: str, policy_version: str = "1"
-) -> JsonObject:
+def source_identity(kind: str, policy_id: str, policy_version: str = "1") -> JsonObject:
     """Explicit provenance describes a control, never an admitted-model claim."""
     if kind not in {"scripted-control", "manual", "recorded-decision"}:
         raise CognitionError("World Lab does not authorize model execution")
@@ -224,11 +235,15 @@ def _source(value: object) -> JsonObject:
 def _communication(value: object) -> JsonObject:
     raw = _object(value, "communication")
     _keys(
-        raw, {"channel", "intent", "text", "objective_id", "unit_ids"},
+        raw,
+        {"channel", "intent", "text", "objective_id", "unit_ids"},
         name="communication",
     )
     if raw["channel"] != "team" or raw["intent"] not in {
-        "plan", "report", "recovery", "request"
+        "plan",
+        "report",
+        "recovery",
+        "request",
     }:
         raise CognitionError("unsupported communication channel or intent")
     _text(raw["text"], "communication.text")
@@ -285,7 +300,8 @@ def parse_decision(
         value = value.to_dict()
     raw = _object(_bounded_json(value, max_bytes=MAX_DECISION_BYTES), "decision")
     _keys(
-        raw, {"protocol", "id", "generation", "actions", "communications", "source"},
+        raw,
+        {"protocol", "id", "generation", "actions", "communications", "source"},
         name="decision",
     )
     if raw["protocol"] != DECISION_PROTOCOL:
@@ -318,18 +334,25 @@ def make_decision(
     source: JsonObject,
     communications: Sequence[JsonObject] = (),
 ) -> CommanderDecision:
-    return parse_decision({
-        "protocol": DECISION_PROTOCOL, "id": decision_id,
-        "generation": generation, "actions": list(actions),
-        "communications": list(communications), "source": source,
-    })
+    return parse_decision(
+        {
+            "protocol": DECISION_PROTOCOL,
+            "id": decision_id,
+            "generation": generation,
+            "actions": list(actions),
+            "communications": list(communications),
+            "source": source,
+        }
+    )
 
 
 def manual_decision(
     actions: Sequence[JsonObject], *, generation: int
 ) -> CommanderDecision:
     return make_decision(
-        actions, generation=generation, decision_id=f"manual-{generation}",
+        actions,
+        generation=generation,
+        decision_id=f"manual-{generation}",
         source=source_identity("manual", "human-operator"),
     )
 
@@ -414,14 +437,26 @@ def read_observation(value: object) -> ObservationView:
     """Refuse a private snapshot/whole turn rather than rendering it blindly."""
     if isinstance(value, ObservationView):
         value = value.to_dict()
-    raw = _object(
-        _bounded_json(value, max_bytes=MAX_OBSERVATION_BYTES), "observation"
-    )
+    raw = _object(_bounded_json(value, max_bytes=MAX_OBSERVATION_BYTES), "observation")
     _keys(
         raw,
-        {"schema", "version", "scenario_id", "title", "tick", "generation",
-         "width", "height", "max_ticks", "status", "units", "cells", "objectives",
-         "feedback", "events"},
+        {
+            "schema",
+            "version",
+            "scenario_id",
+            "title",
+            "tick",
+            "generation",
+            "width",
+            "height",
+            "max_ticks",
+            "status",
+            "units",
+            "cells",
+            "objectives",
+            "feedback",
+            "events",
+        },
         name="observation",
     )
     if (
@@ -445,23 +480,40 @@ def read_observation(value: object) -> ObservationView:
         unit = _object(item, "unit")
         _keys(
             unit,
-            {"id", "name", "role", "position", "capabilities", "energy",
-             "max_energy", "capacity", "cargo", "status", "order"},
+            {
+                "id",
+                "name",
+                "role",
+                "position",
+                "capabilities",
+                "energy",
+                "max_energy",
+                "capacity",
+                "cargo",
+                "status",
+                "order",
+            },
             name="unit",
         )
         order = None if unit["order"] is None else _object(unit["order"], "order")
         if order is not None:
             _keys(
-                order, {"id", "op"}, name="order",
+                order,
+                {"id", "op"},
+                name="order",
                 optional={"target", "target_id", "resource", "amount"},
             )
             _id(order["id"], "order.id")
             if order["op"] not in {"move", "work"}:
                 raise CognitionError("unsupported persistent order")
-            validate_action({
-                **order, "protocol": ACTION_PROTOCOL,
-                "generation": generation, "unit_id": unit["id"],
-            })
+            validate_action(
+                {
+                    **order,
+                    "protocol": ACTION_PROTOCOL,
+                    "generation": generation,
+                    "unit_id": unit["id"],
+                }
+            )
             if "target" in order:
                 _position(order["target"], "order.target", width, height)
             if "target_id" in order:
@@ -482,20 +534,29 @@ def read_observation(value: object) -> ObservationView:
         if capabilities != frozenset(CAPABILITIES[role]):
             raise CognitionError("unit capabilities differ from the declared role")
         expected_status = (
-            "idle" if order is None
-            else "moving" if order["op"] == "move" else "working"
+            "idle"
+            if order is None
+            else "moving"
+            if order["op"] == "move"
+            else "working"
         )
         if unit["status"] != expected_status:
             raise CognitionError("unit status differs from its persistent order")
-        units.append(UnitView(
-            _id(unit["id"], "unit.id"),
-            _text(unit["name"], "unit.name", 64),
-            role,
-            _position(unit["position"], "unit.position", width, height),
-            capabilities,
-            _int(unit["energy"], "unit.energy", 0, max_energy),
-            max_energy, capacity, cargo, _id(unit["status"], "unit.status"), order,
-        ))
+        units.append(
+            UnitView(
+                _id(unit["id"], "unit.id"),
+                _text(unit["name"], "unit.name", 64),
+                role,
+                _position(unit["position"], "unit.position", width, height),
+                capabilities,
+                _int(unit["energy"], "unit.energy", 0, max_energy),
+                max_energy,
+                capacity,
+                cargo,
+                _id(unit["status"], "unit.status"),
+                order,
+            )
+        )
     if not units or len({unit.id for unit in units}) != len(units):
         raise CognitionError("observation must have unique owned units")
     cells: dict[tuple[int, int], CellView] = {}
@@ -503,8 +564,17 @@ def read_observation(value: object) -> ObservationView:
         cell = _object(item, "cell")
         _keys(
             cell,
-            {"x", "y", "terrain", "move_cost", "passable", "resources",
-             "hazard", "observed_tick", "current"},
+            {
+                "x",
+                "y",
+                "terrain",
+                "move_cost",
+                "passable",
+                "resources",
+                "hazard",
+                "observed_tick",
+                "current",
+            },
             name="cell",
         )
         position = (
@@ -526,34 +596,55 @@ def read_observation(value: object) -> ObservationView:
         if cell["passable"] != (terrain != "water" and hazard != "flood"):
             raise CognitionError("terrain passability is inconsistent")
         cells[position] = CellView(
-            position, terrain,
+            position,
+            terrain,
             _int(cell["move_cost"], "move_cost", 1, 8),
-            _bool(cell["passable"], "passable"), _stock(cell["resources"], "resources"),
-            hazard, observed, current,
+            _bool(cell["passable"], "passable"),
+            _stock(cell["resources"], "resources"),
+            hazard,
+            observed,
+            current,
         )
     objectives: list[ObjectiveView] = []
     for item in _array(raw["objectives"], "objectives", 12):
         obj = _object(item, "objective")
         _keys(
             obj,
-            {"id", "name", "position", "kind", "requires", "inventory", "supplied",
-             "work_required", "work_done", "required_workers", "required_capability",
-             "prerequisites", "status", "deadline", "observed_tick", "current"},
+            {
+                "id",
+                "name",
+                "position",
+                "kind",
+                "requires",
+                "inventory",
+                "supplied",
+                "work_required",
+                "work_done",
+                "required_workers",
+                "required_capability",
+                "prerequisites",
+                "status",
+                "deadline",
+                "observed_tick",
+                "current",
+            },
             name="objective",
         )
         observed_objective = _observed_tick(obj["observed_tick"], tick)
         current = _bool(obj["current"], "objective.current")
         if current and observed_objective != tick:
             raise CognitionError("current objective has an inconsistent timestamp")
-        inventory = None if obj["inventory"] is None else _stock(
-            obj["inventory"], "inventory"
+        inventory = (
+            None if obj["inventory"] is None else _stock(obj["inventory"], "inventory")
         )
-        supplied = None if obj["supplied"] is None else _bool(
-            obj["supplied"], "supplied"
+        supplied = (
+            None if obj["supplied"] is None else _bool(obj["supplied"], "supplied")
         )
         work_required = _int(obj["work_required"], "work_required", 0, 64)
-        work_done = None if obj["work_done"] is None else _int(
-            obj["work_done"], "work_done", 0, work_required
+        work_done = (
+            None
+            if obj["work_done"] is None
+            else _int(obj["work_done"], "work_done", 0, work_required)
         )
         if observed_objective is None and (
             inventory is not None or supplied is not None or work_done is not None
@@ -571,21 +662,28 @@ def read_observation(value: object) -> ObservationView:
             cap for capabilities in CAPABILITIES.values() for cap in capabilities
         }:
             raise CognitionError("unknown required capability")
-        objectives.append(ObjectiveView(
-            _id(obj["id"], "objective.id"),
-            _text(obj["name"], "objective.name", 160),
-            _position(obj["position"], "objective.position", width, height),
-            _id(obj["kind"], "kind"), _stock(obj["requires"], "requires"),
-            inventory, supplied, work_required, work_done,
-            _int(obj["required_workers"], "required_workers", 1, 8),
-            _id(obj["required_capability"], "required_capability"),
-            tuple(_ids(obj["prerequisites"], "prerequisites", 12)),
-            _id(obj["status"], "objective.status"),
-            None if obj["deadline"] is None else _int(
-                obj["deadline"], "deadline", 1, MAX_TICKS
-            ),
-            observed_objective, current,
-        ))
+        objectives.append(
+            ObjectiveView(
+                _id(obj["id"], "objective.id"),
+                _text(obj["name"], "objective.name", 160),
+                _position(obj["position"], "objective.position", width, height),
+                _id(obj["kind"], "kind"),
+                _stock(obj["requires"], "requires"),
+                inventory,
+                supplied,
+                work_required,
+                work_done,
+                _int(obj["required_workers"], "required_workers", 1, 8),
+                _id(obj["required_capability"], "required_capability"),
+                tuple(_ids(obj["prerequisites"], "prerequisites", 12)),
+                _id(obj["status"], "objective.status"),
+                None
+                if obj["deadline"] is None
+                else _int(obj["deadline"], "deadline", 1, MAX_TICKS),
+                observed_objective,
+                current,
+            )
+        )
     if not objectives or len({obj.id for obj in objectives}) != len(objectives):
         raise CognitionError("observation must have unique declared objectives")
     feedback: list[JsonObject] = []
@@ -593,7 +691,16 @@ def read_observation(value: object) -> ObservationView:
         receipt = _object(item, "feedback receipt")
         _keys(
             receipt,
-            {"id", "unit_id", "op", "accepted", "code", "message", "tick", "generation"},
+            {
+                "id",
+                "unit_id",
+                "op",
+                "accepted",
+                "code",
+                "message",
+                "tick",
+                "generation",
+            },
             name="feedback receipt",
         )
         _id(receipt["id"], "receipt.id")
@@ -610,8 +717,18 @@ def read_observation(value: object) -> ObservationView:
         event = _object(item, "event")
         _keys(
             event,
-            {"id", "tick", "kind", "unit_id", "action_id", "position", "code",
-             "message", "data", "visibility"},
+            {
+                "id",
+                "tick",
+                "kind",
+                "unit_id",
+                "action_id",
+                "position",
+                "code",
+                "message",
+                "data",
+                "visibility",
+            },
             name="event",
         )
         if event["visibility"] != "commander":
@@ -628,12 +745,33 @@ def read_observation(value: object) -> ObservationView:
             _position(event["position"], "event.position", width, height)
         data = _object(event["data"], "event.data")
         _keys(
-            data, set(), name="event.data",
-            optional={"objective_id", "resource", "amount", "target", "status",
-                      "from", "to", "terrain", "hazard", "workers", "work_done",
-                      "required_workers", "requires", "inventory", "target_id", "op",
-                      "previous_action_id", "change", "value", "energy_lost",
-                      "energy_gained", "kind"},
+            data,
+            set(),
+            name="event.data",
+            optional={
+                "objective_id",
+                "resource",
+                "amount",
+                "target",
+                "status",
+                "from",
+                "to",
+                "terrain",
+                "hazard",
+                "workers",
+                "work_done",
+                "required_workers",
+                "requires",
+                "inventory",
+                "target_id",
+                "op",
+                "previous_action_id",
+                "change",
+                "value",
+                "energy_lost",
+                "energy_gained",
+                "kind",
+            },
         )
         for key, item_value in data.items():
             if key in {"target", "from", "to"}:
@@ -643,8 +781,11 @@ def read_observation(value: object) -> ObservationView:
             elif key in {"requires", "inventory"}:
                 _stock(item_value, f"event.data.{key}")
             elif key in {
-                "amount", "work_done", "required_workers",
-                "energy_lost", "energy_gained",
+                "amount",
+                "work_done",
+                "required_workers",
+                "energy_lost",
+                "energy_gained",
             }:
                 _int(item_value, f"event.data.{key}", 0, 64)
             elif item_value is None and key in {"target_id", "previous_action_id"}:
@@ -653,8 +794,18 @@ def read_observation(value: object) -> ObservationView:
                 _text(item_value, f"event.data.{key}", 160)
         events.append(event)
     return ObservationView(
-        scenario_id, tick, generation, width, height, max_ticks, status,
-        tuple(units), cells, tuple(objectives), tuple(feedback), tuple(events),
+        scenario_id,
+        tick,
+        generation,
+        width,
+        height,
+        max_ticks,
+        status,
+        tuple(units),
+        cells,
+        tuple(objectives),
+        tuple(feedback),
+        tuple(events),
         _canonical_json(raw),
     )
 
@@ -701,33 +852,47 @@ class CommanderMemory:
         self.tick = view.tick
         self.observation_hash = digest
         self.observations_seen += 1
-        self.chain_hash = content_hash({
-            "previous": self.chain_hash, "observation": digest,
-            "generation": view.generation,
-        })
+        self.chain_hash = content_hash(
+            {
+                "previous": self.chain_hash,
+                "observation": digest,
+                "generation": view.generation,
+            }
+        )
         self._last_decision_hash = None
         for cell in view.cells.values():
             key = f"cell-{cell.position[0]}-{cell.position[1]}"
             previous = self.knowledge.get(key)
-            if previous is not None and cast(int, previous["observed_tick"]) >= cell.observed_tick:
+            if (
+                previous is not None
+                and cast(int, previous["observed_tick"]) >= cell.observed_tick
+            ):
                 continue
             self.knowledge[key] = {
-                "kind": "terrain", "position": list(cell.position),
+                "kind": "terrain",
+                "position": list(cell.position),
                 "observed_tick": cell.observed_tick,
-                "source_observation_hash": digest, "terrain": cell.terrain,
-                "hazard": cell.hazard, "passable": cell.passable,
+                "source_observation_hash": digest,
+                "terrain": cell.terrain,
+                "hazard": cell.hazard,
+                "passable": cell.passable,
                 "resources": dict(cell.resources),
             }
         for obj in view.objectives:
             self.goals[obj.id] = {
-                "id": obj.id, "name": obj.name, "position": list(obj.position),
-                "status": obj.status, "requires": dict(obj.requires),
+                "id": obj.id,
+                "name": obj.name,
+                "position": list(obj.position),
+                "status": obj.status,
+                "requires": dict(obj.requires),
                 "inventory": None if obj.inventory is None else dict(obj.inventory),
-                "supplied": obj.supplied, "work_done": obj.work_done,
+                "supplied": obj.supplied,
+                "work_done": obj.work_done,
                 "work_required": obj.work_required,
                 "required_workers": obj.required_workers,
                 "prerequisites": list(obj.prerequisites),
-                "deadline": obj.deadline, "observed_tick": obj.observed_tick,
+                "deadline": obj.deadline,
+                "observed_tick": obj.observed_tick,
                 "source_observation_hash": digest,
             }
         for receipt in view.feedback:
@@ -736,15 +901,22 @@ class CommanderMemory:
         for event in view.events:
             kind = str(event["kind"])
             if "fail" in kind or event["code"] in {
-                "BLOCKED", "ENERGY_DEPLETED", "RESOURCE_DEPLETED",
-                "TARGET_CHANGED", "INSUFFICIENT_WORKERS", "CAPABILITY_MISMATCH",
+                "BLOCKED",
+                "ENERGY_DEPLETED",
+                "RESOURCE_DEPLETED",
+                "TARGET_CHANGED",
+                "INSUFFICIENT_WORKERS",
+                "CAPABILITY_MISMATCH",
             }:
                 self._failure(str(event["id"]), event, digest)
             if kind in {"objective-completed", "objective-complete"}:
                 data = cast(JsonObject, event["data"])
                 target_id = data.get("target_id", data.get("objective_id"))
                 for failure in self.failures:
-                    if target_id is not None and failure.get("objective_id") == target_id:
+                    if (
+                        target_id is not None
+                        and failure.get("objective_id") == target_id
+                    ):
                         failure["recovery"] = "objective-completed"
                         failure["recovery_event_id"] = event["id"]
         for unit_id, plan in tuple(self.plans.items()):
@@ -761,43 +933,53 @@ class CommanderMemory:
                 if unit.order is not None:
                     retained_ids.add(str(unit.order["id"]))
             self._proposals = {
-                key: item for key, item in self._proposals.items()
+                key: item
+                for key, item in self._proposals.items()
                 if key in retained_ids
             }
             self._proposal_goals = {
-                key: goal for key, goal in self._proposal_goals.items()
+                key: goal
+                for key, goal in self._proposal_goals.items()
                 if key in retained_ids
             }
         return view
 
-    def _failure(
-        self, evidence_id: str, evidence: JsonObject, digest: str
-    ) -> None:
+    def _failure(self, evidence_id: str, evidence: JsonObject, digest: str) -> None:
         if evidence_id in self._seen_evidence:
             return
         self._seen_evidence.add(evidence_id)
         action_id = evidence.get("action_id", evidence.get("id"))
         action = self._proposals.get(str(action_id), {})
-        self.failures.append({
-            "evidence_id": evidence_id, "source_observation_hash": digest,
-            "tick": evidence["tick"], "code": evidence["code"],
-            "unit_id": evidence.get("unit_id"), "action_id": action_id,
-            "op": action.get("op", evidence.get("op")),
-            "position": evidence.get("position", action.get("target")),
-            "objective_id": action.get("target_id") or self._proposal_goals.get(str(action_id)),
-            "objective_association": (
-                "action-target" if action.get("target_id") is not None
-                else "commander-intention"
-            ),
-            "recovery": "pending", "recovery_event_id": None,
-        })
+        self.failures.append(
+            {
+                "evidence_id": evidence_id,
+                "source_observation_hash": digest,
+                "tick": evidence["tick"],
+                "code": evidence["code"],
+                "unit_id": evidence.get("unit_id"),
+                "action_id": action_id,
+                "op": action.get("op", evidence.get("op")),
+                "position": evidence.get("position", action.get("target")),
+                "objective_id": action.get("target_id")
+                or self._proposal_goals.get(str(action_id)),
+                "objective_association": (
+                    "action-target"
+                    if action.get("target_id") is not None
+                    else "commander-intention"
+                ),
+                "recovery": "pending",
+                "recovery_event_id": None,
+            }
+        )
         del self.failures[:-MAX_FAILURES]
 
     def record_decision(self, decision: CommanderDecision) -> None:
         parsed = parse_decision(decision, generation=self.generation)
         digest = parsed.content_hash()
         if self._last_decision_hash is not None and self._last_decision_hash != digest:
-            raise CognitionError("another decision is already bound to this observation")
+            raise CognitionError(
+                "another decision is already bound to this observation"
+            )
         self._last_decision_hash = digest
         for action in parsed.actions:
             self._proposals[str(action["id"])] = action
@@ -808,8 +990,13 @@ class CommanderMemory:
             )
 
     def set_plan(
-        self, unit_id: str, *, objective_id: str | None, phase: str,
-        resource: str | None = None, target: tuple[int, int] | None = None,
+        self,
+        unit_id: str,
+        *,
+        objective_id: str | None,
+        phase: str,
+        resource: str | None = None,
+        target: tuple[int, int] | None = None,
     ) -> None:
         """Store an intention, explicitly distinct from an executed result."""
         if resource is not None and resource not in RESOURCES:
@@ -820,9 +1007,11 @@ class CommanderMemory:
             "objective_id": (
                 None if objective_id is None else _id(objective_id, "objective_id")
             ),
-            "phase": _id(phase, "phase"), "resource": resource,
+            "phase": _id(phase, "phase"),
+            "resource": resource,
             "target": None if target is None else list(target),
-            "proposed_generation": self.generation, "status": "intention-only",
+            "proposed_generation": self.generation,
+            "status": "intention-only",
             "source_observation_hash": self.observation_hash,
         }
 
@@ -831,33 +1020,48 @@ class CommanderMemory:
         for key, item in sorted(self.knowledge.items()):
             copy = dict(item)
             age = self.tick - cast(int, item["observed_tick"])
-            copy.update({
-                "id": key, "age_ticks": age,
-                "certainty": "observed-now" if age == 0 else "last-observed",
-            })
+            copy.update(
+                {
+                    "id": key,
+                    "age_ticks": age,
+                    "certainty": "observed-now" if age == 0 else "last-observed",
+                }
+            )
             knowledge.append(copy)
         goals: list[JsonValue] = []
         for _, item in sorted(self.goals.items()):
             copy = dict(item)
             observed = item["observed_tick"]
-            objective_age = None if observed is None else self.tick - cast(int, observed)
-            copy.update({
-                "age_ticks": objective_age,
-                "certainty": (
-                    "mission-declaration" if objective_age is None
-                    else "observed-now" if objective_age == 0 else "last-observed"
-                ),
-            })
+            objective_age = (
+                None if observed is None else self.tick - cast(int, observed)
+            )
+            copy.update(
+                {
+                    "age_ticks": objective_age,
+                    "certainty": (
+                        "mission-declaration"
+                        if objective_age is None
+                        else "observed-now"
+                        if objective_age == 0
+                        else "last-observed"
+                    ),
+                }
+            )
             goals.append(copy)
         raw: JsonObject = {
-            "schema": MEMORY_SCHEMA, "version": 1, "scenario_id": self.scenario_id,
-            "generation": self.generation, "tick": self.tick,
+            "schema": MEMORY_SCHEMA,
+            "version": 1,
+            "scenario_id": self.scenario_id,
+            "generation": self.generation,
+            "tick": self.tick,
             "observation_hash": self.observation_hash,
             "observation_chain_hash": self.chain_hash,
             "observations_seen": self.observations_seen,
-            "knowledge": knowledge, "objectives": goals,
+            "knowledge": knowledge,
+            "objectives": goals,
             "intentions": {key: dict(item) for key, item in sorted(self.plans.items())},
-            "failures": list(self.failures), "authority": False,
+            "failures": list(self.failures),
+            "authority": False,
             "source": "admitted-observations-and-proposals-only",
         }
         return cast(JsonObject, json.loads(canonical_json(raw)))
@@ -878,8 +1082,10 @@ def commander_input(
     admitted_memory = memory or CommanderMemory()
     admitted_memory.observe(view)
     return {
-        "schema": INPUT_SCHEMA, "version": 1,
-        "observation": view.to_dict(), "memory": admitted_memory.to_dict(),
+        "schema": INPUT_SCHEMA,
+        "version": 1,
+        "observation": view.to_dict(),
+        "memory": admitted_memory.to_dict(),
         "observation_hash": view.content_hash(),
         "decision_protocol": DECISION_PROTOCOL,
         "notice": (
@@ -921,7 +1127,9 @@ class RecordedCommander:
         view = read_observation(observation)
         record = self._records.get(view.generation)
         if record is None:
-            raise CognitionError("recorded commander has no decision for this generation")
+            raise CognitionError(
+                "recorded commander has no decision for this generation"
+            )
         digest, decision = record
         if digest != view.content_hash():
             raise CognitionError("recorded decision belongs to another observation")

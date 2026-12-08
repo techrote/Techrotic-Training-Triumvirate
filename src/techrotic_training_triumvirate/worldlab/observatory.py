@@ -67,9 +67,7 @@ def _request_fields(value: dict[str, Any], fields: set[str]) -> None:
         raise ObservatoryError(f"request must have exactly {sorted(fields)}")
 
 
-def _visible_step(
-    frame: dict[str, Any] | None, view: str
-) -> dict[str, Any] | None:
+def _visible_step(frame: dict[str, Any] | None, view: str) -> dict[str, Any] | None:
     if frame is None:
         return None
     result = copy.deepcopy(frame["result"])
@@ -79,6 +77,7 @@ def _visible_step(
         observation = result["observation"]
         result["events"] = copy.deepcopy(observation.get("events", []))
         result["results"] = copy.deepcopy(observation.get("feedback", []))
+        result.pop("state_hash", None)
     return cast(dict[str, Any], result)
 
 
@@ -133,17 +132,26 @@ class ObservatorySession:
         scenario_id: str | None = None,
         seed: int | None = None,
         style: str | None = None,
+        *,
+        regenerate: bool = False,
     ) -> dict[str, Any]:
         with self._lock:
             new_style = _style(style if style is not None else self.style)
+            if type(regenerate) is not bool:
+                raise ObservatoryError("regenerate must be a boolean")
             current = self.recorder.scenario
-            if scenario_id is None and seed is None:
+            selected_id = current.id if scenario_id is None else scenario_id
+            selected_seed = current.seed if seed is None else seed
+            if (
+                not regenerate
+                and selected_id == current.id
+                and selected_seed == current.seed
+            ):
+                # Reset the actual authored document, including edits to a
+                # catalogue scenario. Reloading a preset is a distinct action.
                 spec = Scenario.from_dict(current.to_dict())
             else:
-                spec = make_scenario(
-                    scenario_id if scenario_id is not None else current.id,
-                    seed=seed if seed is not None else current.seed,
-                )
+                spec = make_scenario(selected_id, seed=selected_seed)
             recorder = ReplayRecorder(spec, source_revision=self.source_revision)
             self.style = new_style
             self._install(recorder, replay=False)
@@ -226,9 +234,7 @@ class ObservatorySession:
             observation = authority.commander_observation()
             observed_cells = observation["cells"]
             assert isinstance(observed_cells, list)
-            world = (
-                authority.private_snapshot() if view == "observer" else observation
-            )
+            world = authority.private_snapshot() if view == "observer" else observation
             scenario = self.recorder.scenario
             history = self.recorder.history_summary(
                 self._cursor, observer=view == "observer"
@@ -245,7 +251,7 @@ class ObservatorySession:
                 "view_description": (
                     "Privileged observer; hidden state never enters the controller."
                     if view == "observer"
-                    else "Currently observed and explicitly remembered world facts."
+                    else "Map/events are admitted facts; run metadata is operator-only."
                 ),
                 "scenario": {
                     "id": scenario.id,
@@ -288,6 +294,7 @@ class ObservatorySession:
                 "recent_events": history["events"],
                 "communications": history["communications"],
                 "diagnostics": {
+                    "surface": "operator-only; never commander input",
                     "accepted": history["accepted"],
                     "rejected": history["rejected"],
                     "steps": self._cursor,
@@ -409,9 +416,9 @@ class _Handler(BaseHTTPRequestHandler):
                 self._json({"scenarios": scenario_catalog(), "styles": list(STYLES)})
             elif path == "/api/scenario" and not query:
                 self._response(
-                    canonical_json(
-                        self.server.session.scenario_document()
-                    ).encode("utf-8"),
+                    canonical_json(self.server.session.scenario_document()).encode(
+                        "utf-8"
+                    ),
                     attachment="worldlab-scenario.json",
                 )
             elif path == "/api/replay" and not query:
@@ -435,11 +442,7 @@ class _Handler(BaseHTTPRequestHandler):
         if self.headers.get("Transfer-Encoding") is not None:
             raise ObservatoryError("chunked or encoded request bodies are unsupported")
         lengths = self.headers.get_all("Content-Length") or []
-        if (
-            len(lengths) != 1
-            or not lengths[0].isascii()
-            or not lengths[0].isdecimal()
-        ):
+        if len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdecimal():
             raise ObservatoryError("exactly one numeric Content-Length is required")
         length = int(lengths[0])
         if not 1 <= length <= maximum:
@@ -459,7 +462,8 @@ class _Handler(BaseHTTPRequestHandler):
         origins = self.headers.get_all("Origin") or []
         if len(origins) > 1 or (
             origins
-            and origins[0] not in {
+            and origins[0]
+            not in {
                 f"http://127.0.0.1:{port}",
                 f"http://localhost:{port}",
             }
@@ -475,9 +479,7 @@ class _Handler(BaseHTTPRequestHandler):
             or not tokens[0].isascii()
             or not hmac.compare_digest(tokens[0], self.server.csrf_token)
         ):
-            self._error(
-                "missing or invalid session token", status=HTTPStatus.FORBIDDEN
-            )
+            self._error("missing or invalid session token", status=HTTPStatus.FORBIDDEN)
             return
         try:
             path, query = self._path()
@@ -502,13 +504,19 @@ class _Handler(BaseHTTPRequestHandler):
                     )
                 session.step(None if body["mode"] == "scripted" else body["actions"])
             elif path == "/api/reset":
-                _request_fields(body, {"scenario_id", "seed", "style"})
+                fields = {"scenario_id", "seed", "style"}
+                if "regenerate" in body:
+                    fields.add("regenerate")
+                _request_fields(body, fields)
                 if not isinstance(body["scenario_id"], str):
                     raise ObservatoryError("scenario_id must be a string")
                 if type(body["seed"]) is not int:
                     raise ObservatoryError("seed must be an integer")
                 session.reset(
-                    body["scenario_id"], body["seed"], _style(body["style"])
+                    body["scenario_id"],
+                    body["seed"],
+                    _style(body["style"]),
+                    regenerate=body.get("regenerate", False),
                 )
             elif path == "/api/scenario/validate":
                 _request_fields(body, {"scenario"})
@@ -519,9 +527,7 @@ class _Handler(BaseHTTPRequestHandler):
                 return
             elif path == "/api/scenario/apply":
                 _request_fields(body, {"scenario", "style"})
-                session.apply_scenario(
-                    body["scenario"], style=_style(body["style"])
-                )
+                session.apply_scenario(body["scenario"], style=_style(body["style"]))
             elif path == "/api/replay/import":
                 # Direct archive bodies preserve duplicate-key detection even
                 # for large files. The small in-process wrapper is also accepted.

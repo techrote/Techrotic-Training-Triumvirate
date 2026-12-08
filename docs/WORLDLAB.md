@@ -28,7 +28,8 @@ selected with --port. Close the server with Ctrl+C. Nothing is installed,
 downloaded, trained or scheduled by these launchers.
 
 After installing the base package, all commands are also available under
-**ttt worldlab**. The direct module entry point imports only the laboratory.
+**ttt worldlab**. The direct module entry point imports the laboratory and its
+schema helpers without loading the paused training/evaluation programme.
 
 ## What to try
 
@@ -49,6 +50,12 @@ Their labels identify deterministic policies. Their communications are proposed
 in-world speech, never authoritative acknowledgements. Personality language and
 priority choices are inspectable; no human personality-quality scores are filled.
 
+| Commander | Behaviour to compare |
+|---|---|
+| Juniper, the steward | Gives deadlines and crew reserves more weight; treats uncertain or hazardous routes cautiously |
+| Kestrel, the pathfinder | Scouts earlier and accepts shorter uncertain routes; gives nearby surveys extra priority |
+| Brass, the quartermaster | Favours projects that unlock later work, larger cargo carriers and economical supply allocation |
+
 The commander view is the default. It displays admitted observations and
 remembered terrain, with observation age and unknown cells visible. The explicit
 observer view is privileged: it may reveal the full world, scheduled changes and
@@ -63,7 +70,7 @@ entity, capability and resource/precondition checks before dispatch.
 
 Acceptance is distinct from completion. Environmental changes or depleted
 resources can invalidate an accepted order at execution. The next disclosed
-observation contains the real failure receipt. Persistent objectives and
+observation contains the real failure event. Persistent objectives and
 remembered observations help a commander reconsider its allocation.
 
 There are no host-shell, arbitrary-script, filesystem, network or model-loading
@@ -80,10 +87,13 @@ Export a seed-specific blueprint:
 
     ttt worldlab scenario floodplain-relief --seed 24301 --output relief.json
 
-The studio exposes that explicit JSON for editing and validation. Terrain,
+The studio provides a terrain paint surface and exposes explicit JSON
+for editing and validation. Terrain,
 finite resource stocks, units, objectives, cooperative worker requirements,
 prerequisites, deadlines and scheduled environmental events are authored data.
 An invalid document refuses before replacing the current session.
+Ordinary reset preserves edits when the scenario ID and seed are unchanged.
+Use the explicit catalogue regeneration control to discard those authored edits.
 
 A full scenario is observer/author material. Never give it to a commander as an
 observation. The strict loader rejects unknown fields/versions and imposes bounds
@@ -126,6 +136,8 @@ explicit seeds. It never opens the programme's protected/frozen data.
 
 Use a new output directory for every run. Reports retain all cases, including
 timeouts and failures, with source identities and independently verified replays.
+Every case includes the final resource ledger, checked against the independently
+replayed authority: initial stock equals present, consumed and destroyed stock.
 The same-unit progress-after-failure diagnostic is narrowly labelled; it is not
 proof that the failed objective was eventually recovered. A zero denominator is
 null, not a perfect score.

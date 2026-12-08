@@ -25,38 +25,77 @@ from techrotic_training_triumvirate.worldlab.cognition import (
 
 def observation() -> dict:
     return {
-        "schema": "ttt.worldlab.observation", "version": 1,
-        "scenario_id": "fresh-cognition-fixture", "title": "The Listening Garden",
-        "tick": 0, "generation": 0, "width": 4, "height": 4, "max_ticks": 100,
+        "schema": "ttt.worldlab.observation",
+        "version": 1,
+        "scenario_id": "fresh-cognition-fixture",
+        "title": "The Listening Garden",
+        "tick": 0,
+        "generation": 0,
+        "width": 4,
+        "height": 4,
+        "max_ticks": 100,
         "status": "running",
-        "units": [{
-            "id": "rook", "name": "Rook", "role": "engineer",
-            "position": [0, 0],
-            "capabilities": ["move", "gather", "carry", "work", "engineer"],
-            "energy": 10, "max_energy": 18, "capacity": 8, "cargo": {},
-            "status": "idle", "order": None,
-        }],
-        "cells": [{
-            "x": 0, "y": 0, "terrain": "plains", "move_cost": 1,
-            "passable": True, "resources": {"timber": 3}, "hazard": "clear",
-            "observed_tick": 0, "current": True,
-        }],
-        "objectives": [{
-            "id": "relay", "name": "Garden relay", "position": [3, 3],
-            "kind": "relay", "requires": {"timber": 2}, "inventory": None,
-            "supplied": None, "work_required": 4, "work_done": None,
-            "required_workers": 1, "required_capability": "engineer",
-            "prerequisites": [], "status": "pending", "deadline": 80,
-            "observed_tick": None, "current": False,
-        }],
-        "feedback": [], "events": [],
+        "units": [
+            {
+                "id": "rook",
+                "name": "Rook",
+                "role": "engineer",
+                "position": [0, 0],
+                "capabilities": ["move", "gather", "carry", "work", "engineer"],
+                "energy": 10,
+                "max_energy": 18,
+                "capacity": 8,
+                "cargo": {},
+                "status": "idle",
+                "order": None,
+            }
+        ],
+        "cells": [
+            {
+                "x": 0,
+                "y": 0,
+                "terrain": "plains",
+                "move_cost": 1,
+                "passable": True,
+                "resources": {"timber": 3},
+                "hazard": "clear",
+                "observed_tick": 0,
+                "current": True,
+            }
+        ],
+        "objectives": [
+            {
+                "id": "relay",
+                "name": "Garden relay",
+                "position": [3, 3],
+                "kind": "relay",
+                "requires": {"timber": 2},
+                "inventory": None,
+                "supplied": None,
+                "work_required": 4,
+                "work_done": None,
+                "required_workers": 1,
+                "required_capability": "engineer",
+                "prerequisites": [],
+                "status": "pending",
+                "deadline": 80,
+                "observed_tick": None,
+                "current": False,
+            }
+        ],
+        "feedback": [],
+        "events": [],
     }
 
 
 def action(**changes: object) -> dict:
     value = {
-        "protocol": ACTION_PROTOCOL, "id": "order-0", "generation": 0,
-        "unit_id": "rook", "op": "work", "target_id": "relay",
+        "protocol": ACTION_PROTOCOL,
+        "id": "order-0",
+        "generation": 0,
+        "unit_id": "rook",
+        "op": "work",
+        "target_id": "relay",
     }
     value.update(changes)
     return value
@@ -64,7 +103,9 @@ def action(**changes: object) -> dict:
 
 def decision() -> dict:
     return make_decision(
-        [action()], generation=0, decision_id="proposal-0",
+        [action()],
+        generation=0,
+        decision_id="proposal-0",
         source=source_identity("scripted-control", "fixture"),
     ).to_dict()
 
@@ -109,7 +150,9 @@ def test_tactical_values_are_never_silently_repaired() -> None:
 def test_duplicate_keys_invalid_sources_and_nested_limits() -> None:
     raw = json.dumps(decision())
     with pytest.raises(CognitionError):
-        parse_decision(raw.replace('"generation": 0', '"generation": 0, "generation": 1'))
+        parse_decision(
+            raw.replace('"generation": 0', '"generation": 0, "generation": 1')
+        )
     value = decision()
     value["source"]["kind"] = "admitted-model"
     with pytest.raises(CognitionError, match="authorize"):
@@ -155,13 +198,17 @@ def test_batch_limits_and_identity_uniqueness() -> None:
 
 def test_communications_are_inert_proposals_not_outcomes() -> None:
     value = decision()
-    value["communications"] = [{
-        "channel": "team", "intent": "plan",
-        "text": (
-            "I propose <script>alert('not executed')</script>; never a receipt."
-        ),
-        "objective_id": "relay", "unit_ids": ["rook"],
-    }]
+    value["communications"] = [
+        {
+            "channel": "team",
+            "intent": "plan",
+            "text": (
+                "I propose <script>alert('not executed')</script>; never a receipt."
+            ),
+            "objective_id": "relay",
+            "unit_ids": ["rook"],
+        }
+    ]
     parsed = parse_decision(value)
     assert parsed.communications[0]["intent"] == "plan"
     assert "script" in parsed.communications[0]["text"]
@@ -180,22 +227,40 @@ def test_private_fields_cannot_be_added_to_admitted_projection(surface: str) -> 
     elif surface == "objective":
         value["objectives"][0]["evaluation_answer"] = "PRIVATE_SENTINEL"
     else:
-        value["events"] = [{
-            "id": "event-0", "tick": 0, "kind": "change", "unit_id": None,
-            "action_id": None, "position": None, "code": "NOTICE", "message": "Notice",
-            "data": {"secret": "PRIVATE_SENTINEL"}, "visibility": "commander",
-        }]
+        value["events"] = [
+            {
+                "id": "event-0",
+                "tick": 0,
+                "kind": "change",
+                "unit_id": None,
+                "action_id": None,
+                "position": None,
+                "code": "NOTICE",
+                "message": "Notice",
+                "data": {"secret": "PRIVATE_SENTINEL"},
+                "visibility": "commander",
+            }
+        ]
     with pytest.raises(CognitionError):
         commander_input(value)
 
 
 def test_observer_event_and_unobserved_progress_are_rejected() -> None:
     value = observation()
-    value["events"] = [{
-        "id": "event-0", "tick": 0, "kind": "change", "unit_id": None,
-        "action_id": None, "position": None, "code": "NOTICE", "message": "Private",
-        "data": {}, "visibility": "observer",
-    }]
+    value["events"] = [
+        {
+            "id": "event-0",
+            "tick": 0,
+            "kind": "change",
+            "unit_id": None,
+            "action_id": None,
+            "position": None,
+            "code": "NOTICE",
+            "message": "Private",
+            "data": {},
+            "visibility": "observer",
+        }
+    ]
     with pytest.raises(CognitionError, match="observer-only"):
         read_observation(value)
     value = observation()
@@ -240,32 +305,56 @@ def test_memory_does_not_turn_acceptance_or_new_plans_into_success() -> None:
     memory.record_decision(proposed)
     memory.set_plan("rook", objective_id="relay", phase="work")
     second = advance(first)
-    second["feedback"] = [{
-        "id": "order-0", "unit_id": "rook", "op": "work", "accepted": True,
-        "code": "ACCEPTED", "message": "Admitted only", "tick": 0, "generation": 0,
-    }]
+    second["feedback"] = [
+        {
+            "id": "order-0",
+            "unit_id": "rook",
+            "op": "work",
+            "accepted": True,
+            "code": "ACCEPTED",
+            "message": "Admitted only",
+            "tick": 0,
+            "generation": 0,
+        }
+    ]
     memory.observe(second)
     assert memory.to_dict()["objectives"][0]["status"] == "pending"
     assert memory.to_dict()["intentions"]["rook"]["status"] == "intention-only"
     third = advance(second, 2)
     third["feedback"] = []
-    third["events"] = [{
-        "id": "event-failed", "tick": 2, "kind": "execution-failed",
-        "unit_id": "rook", "action_id": "order-0", "position": [3, 3],
-        "code": "ENERGY_DEPLETED", "message": "Execution failed",
-        "data": {"objective_id": "relay"}, "visibility": "commander",
-    }]
+    third["events"] = [
+        {
+            "id": "event-failed",
+            "tick": 2,
+            "kind": "execution-failed",
+            "unit_id": "rook",
+            "action_id": "order-0",
+            "position": [3, 3],
+            "code": "ENERGY_DEPLETED",
+            "message": "Execution failed",
+            "data": {"objective_id": "relay"},
+            "visibility": "commander",
+        }
+    ]
     memory.observe(third)
     failure = memory.to_dict()["failures"][0]
     assert failure["recovery"] == "pending"
     assert failure["objective_id"] == "relay"
     fourth = advance(third, 3)
-    fourth["events"] = [{
-        "id": "event-completed", "tick": 3, "kind": "objective-completed",
-        "unit_id": "rook", "action_id": None, "position": [3, 3],
-        "code": "COMPLETED", "message": "Authority completed relay",
-        "data": {"objective_id": "relay"}, "visibility": "commander",
-    }]
+    fourth["events"] = [
+        {
+            "id": "event-completed",
+            "tick": 3,
+            "kind": "objective-completed",
+            "unit_id": "rook",
+            "action_id": None,
+            "position": [3, 3],
+            "code": "COMPLETED",
+            "message": "Authority completed relay",
+            "data": {"objective_id": "relay"},
+            "visibility": "commander",
+        }
+    ]
     fourth["objectives"][0]["status"] = "complete"
     memory.observe(fourth)
     assert memory.to_dict()["failures"][0]["recovery"] == "objective-completed"
@@ -274,7 +363,9 @@ def test_memory_does_not_turn_acceptance_or_new_plans_into_success() -> None:
 def test_recorded_commander_keeps_exact_actions_and_refuses_new_context() -> None:
     first = observation()
     original = parse_decision(decision())
-    records = [{"observation_hash": content_hash(first), "decision": original.to_dict()}]
+    records = [
+        {"observation_hash": content_hash(first), "decision": original.to_dict()}
+    ]
     replay = RecordedCommander(records)
     assert replay.decide(first) == original
     assert replay.decide(first) == original
@@ -310,13 +401,20 @@ def test_immutable_record_hashes_match_canonical_repository_bytes() -> None:
 
 def test_nested_event_values_cannot_smuggle_non_public_fields() -> None:
     value = observation()
-    value["events"] = [{
-        "id": "event-0", "tick": 0, "kind": "change", "unit_id": None,
-        "action_id": None, "position": None, "code": "NOTICE",
-        "message": "The event label is public.",
-        "data": {"status": {"private_plan": "PRIVATE_SENTINEL"}},
-        "visibility": "commander",
-    }]
+    value["events"] = [
+        {
+            "id": "event-0",
+            "tick": 0,
+            "kind": "change",
+            "unit_id": None,
+            "action_id": None,
+            "position": None,
+            "code": "NOTICE",
+            "message": "The event label is public.",
+            "data": {"status": {"private_plan": "PRIVATE_SENTINEL"}},
+            "visibility": "commander",
+        }
+    ]
     with pytest.raises(CognitionError):
         commander_input(value)
 
@@ -349,12 +447,18 @@ def test_failure_memory_is_bounded_without_inventing_recovery() -> None:
     memory.observe(initial)
     for tick in range(1, 42):
         value = advance(initial, tick)
-        value["feedback"] = [{
-            "id": f"bad-{tick}", "unit_id": "rook", "op": "work",
-            "accepted": False, "code": "ENERGY_DEPLETED",
-            "message": "Rest before exertion.", "tick": tick - 1,
-            "generation": tick - 1,
-        }]
+        value["feedback"] = [
+            {
+                "id": f"bad-{tick}",
+                "unit_id": "rook",
+                "op": "work",
+                "accepted": False,
+                "code": "ENERGY_DEPLETED",
+                "message": "Rest before exertion.",
+                "tick": tick - 1,
+                "generation": tick - 1,
+            }
+        ]
         memory.observe(value)
     failures = memory.to_dict()["failures"]
     assert len(failures) == 32

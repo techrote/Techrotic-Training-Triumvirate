@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from techrotic_training_triumvirate.worldlab.cli import main
+from techrotic_training_triumvirate.worldlab.model import RESOURCES
 from techrotic_training_triumvirate.worldlab.provenance import runtime_source_identity
 from techrotic_training_triumvirate.worldlab.qualification import SCENARIOS, run_control
 from techrotic_training_triumvirate.worldlab.replay import verify_replay
@@ -32,7 +33,21 @@ def test_control_run_has_actual_replay_and_deterministic_outcome(
     assert report["replay_verified"] is True
     assert report["model_executed"] is False
     assert report["admission_eligible"] is False
-    assert verify_replay(trace).to_dict() == report["replay_verification"]
+    verified = verify_replay(trace)
+    assert verified.to_dict() == report["replay_verification"]
+    ledger = report["final_resource_ledger"]
+    assert isinstance(ledger, dict)
+    assert ledger == verified.recorder.authority.resource_ledger()
+    assert ledger["balanced"] is True
+    for resource in RESOURCES:
+        amounts = []
+        for category in ("initial", "present", "consumed", "destroyed"):
+            values = ledger[category]
+            assert isinstance(values, dict)
+            amount = values[resource]
+            assert type(amount) is int and amount >= 0
+            amounts.append(amount)
+        assert amounts[0] == sum(amounts[1:])
     diagnostic = report["failure_progress_diagnostic"]
     assert isinstance(diagnostic, dict)
     if diagnostic["failed_commands_with_unit"] == 0:

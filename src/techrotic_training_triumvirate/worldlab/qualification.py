@@ -68,6 +68,12 @@ def run_control(
             break
     trace = recorder.export()
     verified = verify_replay(trace)
+    ledger = recorder.authority.resource_ledger()
+    if (
+        ledger["balanced"] is not True
+        or ledger != verified.recorder.authority.resource_ledger()
+    ):
+        raise ValueError("final resource ledger failed independent replay")
     final = recorder.authority.commander_observation()
     objectives = _objects(final.get("objectives"))
     completed = sum(item.get("status") == "complete" for item in objectives)
@@ -109,7 +115,9 @@ def run_control(
         "done": final.get("status") != "running",
         "execution_turn_budget": turns,
         "termination": (
-            final.get("status") if final.get("status") != "running" else "budget-exhausted"
+            final.get("status")
+            if final.get("status") != "running"
+            else "budget-exhausted"
         ),
         "accepted_commands": accepted,
         "rejections": dict(sorted(rejected.items())),
@@ -124,6 +132,7 @@ def run_control(
         },
         "replay_verified": True,
         "replay_verification": verified.to_dict(),
+        "final_resource_ledger": ledger,
         "final_observation_sha256": content_hash(final),
         "trace_sha256": content_hash(trace),
         "model_executed": False,
@@ -177,7 +186,9 @@ def qualify_worldlab(
         "config": {"seeds": list(seeds), "turns": turns, "styles": list(STYLES)},
         "cases": summaries,
         "cases_executed": len(summaries),
-        "successful_cases": sum(case.get("success") is True for case in _objects(summaries)),
+        "successful_cases": sum(
+            case.get("success") is True for case in _objects(summaries)
+        ),
         "model_executed": False,
         "admission_eligible": False,
         "scope": "fresh public authored worlds and deterministic scripted controls",

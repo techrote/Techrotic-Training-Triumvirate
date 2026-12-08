@@ -86,9 +86,7 @@ def authored_world() -> Scenario:
 
 
 def session() -> ObservatorySession:
-    return ObservatorySession(
-        scenario=authored_world(), source_revision="working-tree"
-    )
+    return ObservatorySession(scenario=authored_world(), source_revision="working-tree")
 
 
 @pytest.fixture
@@ -113,24 +111,18 @@ def request(
     headers: dict[str, str] | None = None,
     token: bool = True,
 ) -> tuple[int, dict[str, str], bytes]:
-    connection = http.client.HTTPConnection(
-        "127.0.0.1", server.server_port, timeout=5
-    )
+    connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
     request_headers = dict(headers or {})
     method = "GET"
     encoded = None
     if body is not None or raw is not None:
         method = "POST"
-        encoded = (
-            raw if raw is not None else json.dumps(body)
-        ).encode("utf-8")
+        encoded = (raw if raw is not None else json.dumps(body)).encode("utf-8")
         request_headers.setdefault("Content-Type", "application/json")
         if token:
             request_headers.setdefault("X-Worldlab-Token", server.csrf_token)
     try:
-        connection.request(
-            method, path, body=encoded, headers=request_headers
-        )
+        connection.request(method, path, body=encoded, headers=request_headers)
         response = connection.getresponse()
         return response.status, dict(response.getheaders()), response.read()
     finally:
@@ -145,13 +137,9 @@ def test_commander_surface_excludes_hidden_event_and_schedule() -> None:
     assert "hidden-delta-canary" not in canonical_json(commander)
     assert "scheduled_events" not in canonical_json(commander)
     assert all(
-        event["visibility"] == "commander"
-        for event in commander["recent_events"]
+        event["visibility"] == "commander" for event in commander["recent_events"]
     )
-    assert any(
-        event["visibility"] == "observer"
-        for event in observer["recent_events"]
-    )
+    assert any(event["visibility"] == "observer" for event in observer["recent_events"])
     assert "hidden-delta-canary" in canonical_json(observer)
     assert commander["controller"]["model_execution"] is False
 
@@ -305,12 +293,10 @@ def test_static_traversal_and_observer_query_ambiguity_refuse(
 ) -> None:
     for path in ("/../README.md", "/%2e%2e/README.md", "/.git/config"):
         assert request(server, path)[0] == 404
-    assert request(
-        server, "/api/state?view=observer&view=commander"
-    )[0] == 400
-    assert request(
-        server, "/api/state", headers={"Host": "malicious.invalid"}
-    )[0] == 403
+    assert request(server, "/api/state?view=observer&view=commander")[0] == 400
+    assert (
+        request(server, "/api/state", headers={"Host": "malicious.invalid"})[0] == 403
+    )
 
 
 def test_validation_is_read_only_and_keeps_duplicate_detection(
@@ -337,22 +323,54 @@ def test_direct_replay_import_and_seek_use_actual_http(
 ) -> None:
     request(server, "/api/step", body={"mode": "manual", "actions": []})
     _, _, archive = request(server, "/api/replay")
-    assert request(
-        server, "/api/replay/import", raw=archive.decode()
-    )[0] == 200
+    assert request(server, "/api/replay/import", raw=archive.decode())[0] == 200
     assert server.session.replay_mode
-    assert request(
-        server, "/api/replay/seek", body={"cursor": 0}
-    )[0] == 200
+    assert request(server, "/api/replay/seek", body={"cursor": 0})[0] == 200
     assert server.session.snapshot()["tick"] == 0
-    assert request(
-        server, "/api/step", body={"mode": "manual", "actions": []}
-    )[0] == 400
+    assert (
+        request(server, "/api/step", body={"mode": "manual", "actions": []})[0] == 400
+    )
 
 
-@pytest.mark.parametrize(
-    "host", ["0.0.0.0", "::", "192.168.0.2", "example.com"]
-)
+@pytest.mark.parametrize("host", ["0.0.0.0", "::", "192.168.0.2", "example.com"])
 def test_server_refuses_non_loopback_binding(host: str) -> None:
     with pytest.raises(ObservatoryError, match="loopback"):
         create_server(session(), host=host, port=0)
+
+
+def test_reset_retains_authored_edits_to_a_catalogue_id() -> None:
+    run = ObservatorySession("floodplain-relief", seed=7319)
+    factory = run.scenario_document()
+    authored = run.scenario_document()
+    authored["title"] = "A deliberately edited expedition"
+    authored["cells"][0]["terrain"] = "ruins"
+    run.apply_scenario(authored)
+    expected = run.scenario_document()
+    run.step([])
+    run.reset("floodplain-relief", 7319, "pathfinder")
+    assert run.authority.tick == 0
+    assert run.scenario_document() == expected
+    assert run.style == "pathfinder"
+    run.reset("floodplain-relief", 7319, "steward", regenerate=True)
+    assert run.scenario_document() == factory
+
+
+def test_scripted_control_can_resume_after_manual_generation_gaps() -> None:
+    run = session()
+    run.step()
+    run.step([])
+    run.step([])
+    run.step([])
+    result = run.step()
+    assert result["tick"] == 5
+    assert run.snapshot()["controller"]["memory"] is not None
+
+
+def test_commander_receipt_projection_has_no_private_digest() -> None:
+    run = session()
+    run.step([])
+    commander = run.snapshot("commander")
+    assert "state_hash" not in commander["last_step"]
+    assert commander["diagnostics"]["surface"].startswith("operator-only")
+    assert "authoritative_current_state_hash" in commander["diagnostics"]
+    assert "state_hash" in run.snapshot("observer")["last_step"]

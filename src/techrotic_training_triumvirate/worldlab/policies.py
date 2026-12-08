@@ -40,19 +40,34 @@ class Doctrine:
 
 DOCTRINES = {
     "steward": Doctrine(
-        "steward", "Juniper / the Steward",
+        "steward",
+        "Juniper / the Steward",
         "Protect the crew, service deadlines, verify uncertain ground.",
-        6, 8, 4, 40, 3,
+        6,
+        8,
+        4,
+        40,
+        3,
     ),
     "pathfinder": Doctrine(
-        "pathfinder", "Kestrel / the Pathfinder",
+        "pathfinder",
+        "Kestrel / the Pathfinder",
         "Explore early, take shorter uncertain routes, preserve momentum.",
-        2, 2, 2, 10, 1,
+        2,
+        2,
+        2,
+        10,
+        1,
     ),
     "quartermaster": Doctrine(
-        "quartermaster", "Brass / the Quartermaster",
+        "quartermaster",
+        "Brass / the Quartermaster",
         "Consolidate cargo, unlock dependencies, avoid redundant hauling.",
-        4, 5, 3, 16, 5,
+        4,
+        5,
+        3,
+        16,
+        5,
     ),
 }
 
@@ -60,8 +75,11 @@ DOCTRINES = {
 def policy_catalog() -> list[JsonObject]:
     return [
         {
-            "id": key, "name": doctrine.name, "description": doctrine.description,
-            "kind": "scripted-control", "model_execution": False,
+            "id": key,
+            "name": doctrine.name,
+            "description": doctrine.description,
+            "kind": "scripted-control",
+            "model_execution": False,
             "unknown_tile_cost": doctrine.unknown_cost,
             "hazard_penalty": doctrine.hazard_penalty,
             "energy_reserve": doctrine.energy_reserve,
@@ -137,17 +155,22 @@ class ScriptedCommander:
             for unit in sorted(view.units, key=lambda item: item.id):
                 task = tasks.get(unit.id, _Task("explore"))
                 self.memory.set_plan(
-                    unit.id, objective_id=task.objective_id, phase=task.phase,
-                    resource=task.resource, target=task.target,
+                    unit.id,
+                    objective_id=task.objective_id,
+                    phase=task.phase,
+                    resource=task.resource,
+                    target=task.target,
                 )
                 action = self._perform(view, unit, task)
                 if action is not None:
                     actions.append(action)
         communications = self._communicate(view, focus, actions)
         decision = make_decision(
-            actions, generation=view.generation,
+            actions,
+            generation=view.generation,
             decision_id=f"{self.doctrine.style}-{view.generation}",
-            source=self.identity, communications=communications,
+            source=self.identity,
+            communications=communications,
         )
         self.memory.record_decision(decision)
         self._cache_hash = digest
@@ -157,43 +180,51 @@ class ScriptedCommander:
     def _focus(self, view: ObservationView) -> ObjectiveView | None:
         status = {obj.id: obj.status for obj in view.objectives}
         available = [
-            obj for obj in view.objectives
+            obj
+            for obj in view.objectives
             if obj.status not in {"complete", "failed"}
-            and all(status.get(required) == "complete" for required in obj.prerequisites)
+            and all(
+                status.get(required) == "complete" for required in obj.prerequisites
+            )
         ]
         if not available:
             self._focus_id = None
             return None
-        current = next(
-            (obj for obj in available if obj.id == self._focus_id), None
-        )
+        current = next((obj for obj in available if obj.id == self._focus_id), None)
         # Once crews are committed, avoid oscillating objectives every tick.
         # An actually observed new urgent deadline can preempt an unworked site.
         urgent = [
-            obj for obj in available
+            obj
+            for obj in available
             if obj.deadline is not None and obj.deadline - view.tick <= 20
         ]
         if current is not None and (
-            current.status == "active"
-            or not urgent
-            or current in urgent
+            current.status == "active" or not urgent or current in urgent
         ):
             return current
 
         def rank(obj: ObjectiveView) -> tuple[int, int, int, str]:
             deadline = obj.deadline if obj.deadline is not None else view.max_ticks + 40
-            distance = min(_distance(unit.position, obj.position) for unit in view.units)
+            distance = min(
+                _distance(unit.position, obj.position) for unit in view.units
+            )
             unlocks = sum(obj.id in other.prerequisites for other in view.objectives)
             stock = sum(obj.requires.values())
             if self.doctrine.style == "steward":
                 return (deadline, -unlocks, distance + stock, obj.id)
             if self.doctrine.style == "pathfinder":
-                return (0 if obj in urgent else 1,
-                        distance + stock - (5 if obj.kind == "survey" else 0),
-                        deadline, obj.id)
-            return (0 if obj in urgent else 1,
-                    stock + obj.work_required + distance - 12 * unlocks,
-                    deadline, obj.id)
+                return (
+                    0 if obj in urgent else 1,
+                    distance + stock - (5 if obj.kind == "survey" else 0),
+                    deadline,
+                    obj.id,
+                )
+            return (
+                0 if obj in urgent else 1,
+                stock + obj.work_required + distance - 12 * unlocks,
+                deadline,
+                obj.id,
+            )
 
         selected = min(available, key=rank)
         self._focus_id = selected.id
@@ -204,10 +235,14 @@ class ScriptedCommander:
     ) -> dict[str, _Task]:
         """Reserve each resource/cargo amount once before issuing proposals."""
         tasks: dict[str, _Task] = {}
-        missing = {
-            resource: max(0, required - (focus.inventory or {}).get(resource, 0))
-            for resource, required in focus.requires.items()
-        } if not focus.supplied else {}
+        missing = (
+            {
+                resource: max(0, required - (focus.inventory or {}).get(resource, 0))
+                for resource, required in focus.requires.items()
+            }
+            if not focus.supplied
+            else {}
+        )
         units = list(view.units)
         # A declared mission is not knowledge of its stock/progress. Inspect the
         # site while other units may transport the publicly declared materials.
@@ -216,7 +251,8 @@ class ScriptedCommander:
                 units,
                 key=lambda unit: (
                     0 if unit.role == "scout" else 1,
-                    _distance(unit.position, focus.position), unit.id,
+                    _distance(unit.position, focus.position),
+                    unit.id,
                 ),
             )
             tasks[inspector.id] = _Task("verify-site", focus.id, focus.position)
@@ -224,13 +260,15 @@ class ScriptedCommander:
             units,
             key=lambda unit: (
                 -sum(min(missing.get(r, 0), n) for r, n in unit.cargo.items()),
-                _distance(unit.position, focus.position), unit.id,
+                _distance(unit.position, focus.position),
+                unit.id,
             ),
         )
         # Existing cargo outranks fresh extraction, including units in transit.
         for unit in carrying:
             resources = [
-                resource for resource, amount in unit.cargo.items()
+                resource
+                for resource, amount in unit.cargo.items()
                 if amount > 0 and missing.get(resource, 0) > 0
             ]
             if not resources:
@@ -256,7 +294,8 @@ class ScriptedCommander:
             key=lambda unit: (
                 1 if focus.required_capability in unit.capabilities else 0,
                 -unit.capacity if self.doctrine.style == "quartermaster" else 0,
-                sum(unit.cargo.values()), unit.id,
+                sum(unit.cargo.values()),
+                unit.id,
             ),
         )
         no_source = False
@@ -274,8 +313,11 @@ class ScriptedCommander:
                 if route is None:
                     continue
                 cost, _ = route
-                if old.get("phase") == "gather" and old.get("resource") == resource \
-                        and old.get("target") == list(point):
+                if (
+                    old.get("phase") == "gather"
+                    and old.get("resource") == resource
+                    and old.get("target") == list(point)
+                ):
                     cost -= 3
                 candidate = (cost, resource, point, amount)
                 if choice is None or candidate[:3] < choice[:3]:
@@ -290,10 +332,13 @@ class ScriptedCommander:
         # All cargo/material reservations are plans, not additions to inventory.
         # Workers may stage and wait, but cannot produce until authority allows it.
         candidates = [unit for unit in units if unit.id not in tasks]
-        candidates.sort(key=lambda unit: (
-            0 if focus.required_capability in unit.capabilities else 1,
-            _distance(unit.position, focus.position), unit.id,
-        ))
+        candidates.sort(
+            key=lambda unit: (
+                0 if focus.required_capability in unit.capabilities else 1,
+                _distance(unit.position, focus.position),
+                unit.id,
+            )
+        )
         staged = 0
         for unit in candidates:
             if no_source and unit.role == "scout":
@@ -310,7 +355,10 @@ class ScriptedCommander:
         return tasks
 
     def _action(
-        self, view: ObservationView, unit: UnitView, op: str,
+        self,
+        view: ObservationView,
+        unit: UnitView,
+        op: str,
         **values: JsonValue,
     ) -> JsonObject:
         return {
@@ -319,8 +367,10 @@ class ScriptedCommander:
                 f"{self.doctrine.style}-{view.generation}-"
                 f"{sorted(item.id for item in view.units).index(unit.id)}"
             ),
-            "generation": view.generation, "unit_id": unit.id,
-            "op": op, **values,
+            "generation": view.generation,
+            "unit_id": unit.id,
+            "op": op,
+            **values,
         }
 
     def _perform(
@@ -371,11 +421,18 @@ class ScriptedCommander:
             focus = next(
                 (obj for obj in view.objectives if obj.id == task.objective_id), None
             )
-            if focus is None or focus.supplied or focus.status in {"complete", "failed"}:
+            if (
+                focus is None
+                or focus.supplied
+                or focus.status in {"complete", "failed"}
+            ):
                 return self._action(view, unit, "wait")
             if focus.inventory is None:
-                return self._action(view, unit, "scout") if "scout" in unit.capabilities \
+                return (
+                    self._action(view, unit, "scout")
+                    if "scout" in unit.capabilities
                     else self._action(view, unit, "wait")
+                )
             outstanding = focus.requires.get(task.resource, 0) - focus.inventory.get(
                 task.resource, 0
             )
@@ -383,8 +440,12 @@ class ScriptedCommander:
             if amount <= 0:
                 return self._action(view, unit, "wait")
             return self._action(
-                view, unit, "deposit", target_id=focus.id,
-                resource=task.resource, amount=amount,
+                view,
+                unit,
+                "deposit",
+                target_id=focus.id,
+                resource=task.resource,
+                amount=amount,
             )
         if task.phase == "work" and task.objective_id is not None:
             return self._action(view, unit, "work", target_id=task.objective_id)
@@ -456,15 +517,20 @@ class ScriptedCommander:
         return None
 
     def _travel(
-        self, view: ObservationView, unit: UnitView, target: Position, *,
+        self,
+        view: ObservationView,
+        unit: UnitView,
+        target: Position,
+        *,
         adjacent: bool = False,
     ) -> JsonObject:
         goals = {target}
         if adjacent:
             goals.update(_neighbors(target, view))
         goals = {
-            point for point in goals if self._tile_cost(view, point) is not None
-            or point == unit.position
+            point
+            for point in goals
+            if self._tile_cost(view, point) is not None or point == unit.position
         }
         route = self._route(view, unit.position, goals)
         if route is None:
@@ -479,8 +545,8 @@ class ScriptedCommander:
             if scout is not None:
                 return scout
         cell = view.cells.get(next_point)
-        energy_cost = 4 if cell is None else cell.move_cost + (
-            2 if cell.hazard != "clear" else 0
+        energy_cost = (
+            4 if cell is None else cell.move_cost + (2 if cell.hazard != "clear" else 0)
         )
         if unit.energy < energy_cost:
             self._resting.add(unit.id)
@@ -496,7 +562,8 @@ class ScriptedCommander:
             if cell.passable or view.tick - cell.observed_tick < 5:
                 continue
             approaches = {
-                neighbor for neighbor in _neighbors(point, view)
+                neighbor
+                for neighbor in _neighbors(point, view)
                 if self._tile_cost(view, neighbor) is not None
             }
             route = self._route(view, unit.position, approaches)
@@ -529,22 +596,24 @@ class ScriptedCommander:
             return self._action(view, unit, "move", target=list(path[0]))
         # Standing on a frontier may require one bounded probe into unknown ground.
         unknown_neighbors = [
-            point for point in _neighbors(unit.position, view) if point not in view.cells
+            point
+            for point in _neighbors(unit.position, view)
+            if point not in view.cells
         ]
         if unknown_neighbors:
-            return self._action(
-                view, unit, "move", target=list(min(unknown_neighbors))
-            )
-        return self._action(view, unit, "rest" if unit.energy < unit.max_energy else "wait")
+            return self._action(view, unit, "move", target=list(min(unknown_neighbors)))
+        return self._action(
+            view, unit, "rest" if unit.energy < unit.max_energy else "wait"
+        )
 
     def _communicate(
-        self, view: ObservationView, focus: ObjectiveView | None,
+        self,
+        view: ObservationView,
+        focus: ObjectiveView | None,
         actions: list[JsonObject],
     ) -> list[JsonObject]:
         style = self.doctrine.style
-        failures = [
-            item for item in self.memory.failures if item["tick"] == view.tick
-        ]
+        failures = [item for item in self.memory.failures if item["tick"] == view.tick]
         if failures:
             latest = failures[-1]
             text = {
@@ -567,7 +636,9 @@ class ScriptedCommander:
             }[style]
             text = f"{prefix} {focus.name}."
             if focus.inventory is None:
-                text += " Site inventory is still unknown; verify before claiming progress."
+                text += (
+                    " Site inventory is still unknown; verify before claiming progress."
+                )
             elif focus.required_workers > 1:
                 text += f" Stage {focus.required_workers} workers together."
             intent = "plan"
@@ -575,13 +646,18 @@ class ScriptedCommander:
             text = "No currently actionable objective is visible. Awaiting authority."
             intent = "request"
         unit_ids: list[JsonValue] = [
-            unit_id for unit_id in sorted({str(action["unit_id"]) for action in actions})
+            unit_id
+            for unit_id in sorted({str(action["unit_id"]) for action in actions})
         ]
-        return [{
-            "channel": "team", "intent": intent, "text": text[:512],
-            "objective_id": None if focus is None else focus.id,
-            "unit_ids": unit_ids,
-        }]
+        return [
+            {
+                "channel": "team",
+                "intent": intent,
+                "text": text[:512],
+                "objective_id": None if focus is None else focus.id,
+                "unit_ids": unit_ids,
+            }
+        ]
 
 
 class WaitCommander:
@@ -597,7 +673,9 @@ class WaitCommander:
     def decide(self, observation: object) -> CommanderDecision:
         view = self.memory.observe(observation)
         decision = make_decision(
-            [], generation=view.generation, decision_id=f"wait-{view.generation}",
+            [],
+            generation=view.generation,
+            decision_id=f"wait-{view.generation}",
             source=self.identity,
         )
         self.memory.record_decision(decision)

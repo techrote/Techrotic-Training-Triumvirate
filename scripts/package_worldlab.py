@@ -34,12 +34,18 @@ def build(output: Path, revision: str) -> dict[str, object]:
     inventory: list[dict[str, object]] = []
     for path in sorted(paths):
         if path.is_symlink() or not path.resolve().is_relative_to(ROOT.resolve()):
-            raise ValueError("evaluator inputs must be ordinary files inside the checkout")
+            raise ValueError(
+                "evaluator inputs must be ordinary files inside the checkout"
+            )
         name = path.relative_to(ROOT).as_posix()
         data = path.read_bytes()
         payloads[name] = data
         inventory.append(
-            {"path": name, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+            {
+                "path": name,
+                "bytes": len(data),
+                "sha256": hashlib.sha256(data).hexdigest(),
+            }
         )
     if source_before != runtime_source_identity(revision):
         raise ValueError("source changed while collecting evaluator bytes")
@@ -52,7 +58,9 @@ def build(output: Path, revision: str) -> dict[str, object]:
             raise ValueError("source inventory entry is malformed")
         path = "src/techrotic_training_triumvirate/" + str(item["path"])
         if hashlib.sha256(payloads[path]).hexdigest() != item["sha256"]:
-            raise ValueError("captured evaluator source differs from its source inventory")
+            raise ValueError(
+                "captured evaluator source differs from its source inventory"
+            )
     manifest = {
         "schema": "ttt.worldlab.evaluator_manifest",
         "version": 1,
@@ -68,10 +76,12 @@ def build(output: Path, revision: str) -> dict[str, object]:
     with zipfile.ZipFile(output, "x", compression=zipfile.ZIP_DEFLATED) as archive:
         for name, data in payloads.items():
             info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            info.create_system = 3
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = (0o755 if name.endswith(".sh") else 0o644) << 16
             archive.writestr(info, data)
         info = zipfile.ZipInfo("SOURCE.json", date_time=(1980, 1, 1, 0, 0, 0))
+        info.create_system = 3
         info.compress_type = zipfile.ZIP_DEFLATED
         archive.writestr(info, json.dumps(manifest, sort_keys=True, indent=2) + "\n")
     return {
