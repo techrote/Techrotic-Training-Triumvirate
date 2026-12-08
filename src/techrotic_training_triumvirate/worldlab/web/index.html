@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="A local, deterministic command observatory for fictional rescue and logistics worlds.">
+  <title>Commander World · Observatory</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="masthead">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div><p class="eyebrow">TECHROTIC / FIELD LABORATORY 001</p><h1>Commander World</h1></div>
+      </div>
+      <div class="header-actions">
+        <span class="source-badge" id="source-badge"><i></i> Model-free control</span>
+        <button class="quiet" id="help-open">Field guide <span aria-hidden="true">↗</span></button>
+        <button class="quiet" id="studio-open">Scenario studio</button>
+      </div>
+    </header>
+
+    <div class="status-strip">
+      <span><span class="live-dot"></span> <strong id="connection-state">Connecting to local authority…</strong></span>
+      <span class="mono" id="run-identity">—</span>
+      <span class="hold-label">EXPERIMENTAL / HOLD</span>
+    </div>
+    <div class="notice error" id="error-notice" role="alert" hidden></div>
+
+    <main>
+      <section class="mission-heading">
+        <div>
+          <p class="eyebrow">ACTIVE EXPEDITION</p>
+          <h2 id="scenario-title">Opening the observatory</h2>
+          <p id="scenario-description" class="mission-description">A deterministic world awaits its orders.</p>
+        </div>
+        <div class="mission-metrics" aria-label="Mission metrics">
+          <div><span class="metric-value" id="tick-value">000</span><span class="metric-label">WORLD TICK</span></div>
+          <div><span class="metric-value" id="objectives-value">0 / 0</span><span class="metric-label">OBJECTIVES</span></div>
+          <div><span class="metric-value" id="known-value">0%</span><span class="metric-label">EXPLORED</span></div>
+        </div>
+      </section>
+
+      <div class="main-grid">
+        <aside class="left-rail">
+          <section class="panel setup-panel">
+            <div class="panel-heading"><h3>Expedition desk</h3><span class="section-number">01</span></div>
+            <label for="scenario-select">Scenario</label>
+            <select id="scenario-select"></select>
+            <div class="two-fields">
+              <div><label for="seed-input">World seed</label><input id="seed-input" type="number" min="0" max="2147483647" step="1" value="24301"></div>
+              <div><label for="style-select">Commander style</label><select id="style-select"><option value="steward">Steward</option><option value="pathfinder">Pathfinder</option><option value="quartermaster">Quartermaster</option></select></div>
+            </div>
+            <p class="small muted" id="style-description">A measured caretaker of people, supplies and shared work.</p>
+            <button id="reset-button" class="full">Start / reset expedition <span aria-hidden="true">↻</span></button>
+          </section>
+
+          <section class="panel objectives-panel">
+            <div class="panel-heading"><h3>Mission objectives</h3><span class="section-number">02</span></div>
+            <div id="objectives-list" class="objective-list"><p class="empty">Loading mission brief…</p></div>
+          </section>
+
+          <section class="panel roster-panel">
+            <div class="panel-heading"><h3>Field team</h3><span class="mini-label">SELECT A UNIT</span></div>
+            <div id="unit-list" class="unit-list"></div>
+          </section>
+        </aside>
+
+        <section class="center-column">
+          <section class="panel map-panel">
+            <div class="map-toolbar">
+              <div class="view-tabs" role="group" aria-label="Map information surface">
+                <button class="active" id="view-commander" aria-pressed="true">Commander view</button>
+                <button id="view-observer" aria-pressed="false">Observer view</button>
+              </div>
+              <span class="map-coordinate mono" id="map-coordinate">FIELD / —</span>
+            </div>
+            <div class="view-notice" id="view-notice">Fog conceals unobserved cells. Faded terrain is remembered, not current.</div>
+            <div class="map-wrap" id="map-wrap">
+              <canvas id="world-map" tabindex="0" aria-label="Interactive world map. Select a team member, then click a destination to plan a move."></canvas>
+              <div class="map-hover" id="map-hover" hidden></div>
+              <div class="map-outcome" id="map-outcome" hidden><span class="eyebrow">EXPEDITION OUTCOME</span><strong id="outcome-title"></strong><p id="outcome-copy"></p></div>
+            </div>
+            <div class="map-legend" aria-label="Map legend">
+              <span><i class="legend-dot known"></i> Current</span><span><i class="legend-dot remembered"></i> Remembered</span><span><i class="legend-dot unknown"></i> Unobserved</span><span><i class="legend-dot objective"></i> Objective</span><span><i class="legend-dot hazard"></i> Hazard</span>
+              <span class="legend-hint">Select a unit · click a tile · queue an order</span>
+            </div>
+            <div class="transport-bar">
+              <div class="transport-buttons">
+                <button id="play-button" class="primary"><span id="play-symbol" aria-hidden="true">▶</span> <span id="play-label">Run commander</span></button>
+                <button id="step-button">Step <span class="keycap">.</span></button>
+                <button id="wait-button" class="quiet">Wait tick</button>
+              </div>
+              <div class="speed-control"><label for="speed-select">Pace</label><select id="speed-select"><option value="1500">Deliberate</option><option value="650" selected>Steady</option><option value="160">Fast</option></select></div>
+            </div>
+          </section>
+
+          <section class="panel timeline-panel">
+            <div class="panel-heading"><h3>Expedition record</h3><span id="replay-label" class="mini-label">LIVE RECORDING</span></div>
+            <canvas id="timeline" aria-label="Timeline of accepted and rejected command proposals"></canvas>
+            <div class="replay-controls" id="replay-controls" hidden>
+              <button id="replay-start" class="quiet" title="First frame">|◀</button>
+              <input id="replay-cursor" type="range" min="0" max="0" value="0" aria-label="Replay frame">
+              <span class="mono" id="replay-position">0 / 0</span>
+            </div>
+            <div class="record-footer">
+              <p class="small muted" id="record-note">Each tick records proposals and actual authority results.</p>
+              <div><button id="replay-export" class="quiet">Export replay</button><button id="replay-import" class="quiet">Open replay</button></div>
+            </div>
+            <input id="replay-file" type="file" accept=".json,application/json" hidden>
+          </section>
+
+          <section class="panel signals-panel">
+            <div class="panel-heading"><h3>Command channel</h3><span class="mini-label">INERT TEAM COMMUNICATIONS</span></div>
+            <div id="communication-list" class="communications"><p class="empty">Run a commander step to hear the team's intent.</p></div>
+          </section>
+        </section>
+
+        <aside class="right-rail">
+          <section class="panel inspector-panel">
+            <div class="panel-heading"><h3>Field inspection</h3><span class="section-number">03</span></div>
+            <div id="inspector"><p class="empty">Click a unit, objective or terrain tile to inspect its admitted state.</p></div>
+          </section>
+
+          <section class="panel orders-panel">
+            <div class="panel-heading"><h3>Manual orders</h3><span class="mini-label" id="queued-count">0 QUEUED</span></div>
+            <p class="small muted">One order per unit, resolved on the next tick. Move one cardinal tile at a time; terrain determines travel duration.</p>
+            <label for="order-unit">Unit</label><select id="order-unit"></select>
+            <label for="order-op">Action</label>
+            <select id="order-op"><option value="move">Move to adjacent tile</option><option value="gather">Gather resource here</option><option value="deposit">Deposit at objective</option><option value="work">Work on objective</option><option value="transfer">Transfer to teammate</option><option value="scout">Scout surroundings</option><option value="rest">Rest / recover energy</option><option value="wait">Wait</option><option value="cancel">Cancel active order</option></select>
+            <p id="order-hint" class="small muted"></p>
+            <div id="move-fields" class="two-fields">
+              <div><label for="target-x">Target X</label><input id="target-x" type="number" min="0" value="0"></div>
+              <div><label for="target-y">Target Y</label><input id="target-y" type="number" min="0" value="0"></div>
+            </div>
+            <div id="entity-fields" hidden><label for="order-target">Target</label><select id="order-target"></select></div>
+            <div id="resource-fields" class="two-fields" hidden>
+              <div><label for="order-resource">Resource</label><select id="order-resource"><option>timber</option><option>alloy</option><option>rations</option><option>medicine</option><option>lumen</option></select></div>
+              <div><label for="order-amount">Amount</label><input id="order-amount" type="number" min="1" max="8" value="1"></div>
+            </div>
+            <button id="queue-button" class="full">Queue order <span aria-hidden="true">＋</span></button>
+            <div id="order-queue" class="order-queue"></div>
+            <div class="order-actions"><button id="orders-submit" class="primary" disabled>Dispatch orders</button><button id="orders-clear" class="quiet">Clear</button></div>
+            <details><summary>Last proposal &amp; receipt</summary><pre id="last-proposal">No proposals yet.</pre></details>
+          </section>
+
+          <section class="panel diagnostics-panel">
+            <div class="panel-heading"><h3>Behaviour diagnostics</h3><span class="mini-label">THIS RUN ONLY</span></div>
+            <div class="diagnostic-pair"><span>Accepted orders</span><strong id="accepted-count">0</strong></div>
+            <div class="diagnostic-pair"><span>Rejected orders</span><strong id="rejected-count">0</strong></div>
+            <div class="diagnostic-pair"><span>Decision source</span><strong id="decision-source">Scripted control</strong></div>
+            <details><summary>Persistent commander memory</summary><p class="small muted" id="memory-note"></p><pre id="memory-data">{}</pre></details>
+            <details><summary>Exact admitted observation</summary><pre id="observation-data">{}</pre></details>
+            <details><summary>Reproducibility identities</summary><pre id="identity-data">{}</pre></details>
+            <p class="small muted diagnostic-foot">Software observations only. This world does not extend the admitted model's qualification.</p>
+          </section>
+        </aside>
+      </div>
+
+      <section class="panel event-panel">
+        <div class="panel-heading"><h3>Authority event ledger</h3><span class="mini-label" id="event-surface">COMMANDER-VISIBLE EVENTS</span></div>
+        <div class="event-head"><span>TICK</span><span>EVENT</span><span>AUTHORITY DETAIL</span></div>
+        <div id="event-list" class="events"><p class="empty">Events appear as the world advances.</p></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span><strong>TRIUMVIRATE</strong> / COMMANDER WORLD RENAISSANCE</span>
+      <span>Deterministic authority · bounded proposals · reproducible worlds</span>
+      <span class="mono">LOCAL EXPERIMENT 001</span>
+    </footer>
+  </div>
+
+  <dialog id="studio-dialog" class="studio-dialog">
+    <div class="dialog-heading"><div><p class="eyebrow">OBSERVER-OWNED AUTHORING</p><h2>Scenario studio</h2></div><button id="studio-close" class="quiet" aria-label="Close scenario studio">✕</button></div>
+    <p class="muted">Edit terrain, supply stocks, roles, dependencies, work requirements and timed environmental changes. Applying a valid document starts a new experiment. This document includes hidden state and never becomes commander input.</p>
+    <div class="studio-layout">
+      <div class="studio-fields">
+        <label for="studio-title">Expedition title</label><input id="studio-title" maxlength="100">
+        <label for="studio-description">Mission brief</label><textarea id="studio-description" rows="4" maxlength="1200"></textarea>
+        <label for="studio-deadline">Maximum world ticks</label><input id="studio-deadline" type="number" min="20" max="512">
+        <h3>Terrain brush</h3><p class="small muted">Select a terrain and click the authoring map. Cells retain their resources and hazard; the full document below exposes every parameter.</p>
+        <label for="studio-terrain">Paint terrain</label><select id="studio-terrain"><option>plains</option><option>forest</option><option>marsh</option><option>ridge</option><option>water</option><option>ruins</option><option>bridge</option></select>
+        <label for="studio-hazard">Paint hazard</label><select id="studio-hazard"><option value="">Keep existing</option><option>clear</option><option>flood</option><option>fire</option><option>storm</option></select>
+        <div class="studio-actions"><button id="studio-import" class="quiet">Import JSON</button><button id="studio-export" class="quiet">Export JSON</button></div>
+        <input id="scenario-file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <div><canvas id="studio-map" tabindex="0" aria-label="Scenario terrain editor. Click to paint selected terrain."></canvas><p class="small muted">Full authoring view · future events and unknown terrain are deliberately available here.</p></div>
+    </div>
+    <details class="raw-editor"><summary>Full scenario JSON · supplies, units, objectives, scheduled events</summary><textarea id="studio-json" spellcheck="false" aria-label="Full scenario JSON" rows="16"></textarea><button id="studio-sync" class="quiet">Validate JSON into editor</button></details>
+    <div class="notice error" id="studio-error" role="alert" hidden></div>
+    <div class="dialog-footer"><span class="small muted">Strict validation rejects unsupported fields, cycles and invalid bounds.</span><button id="studio-apply" class="primary">Apply &amp; start experiment</button></div>
+  </dialog>
+
+  <dialog id="help-dialog" class="help-dialog">
+    <div class="dialog-heading"><div><p class="eyebrow">FIELD GUIDE</p><h2>Observe. Decide. Adapt.</h2></div><button id="help-close" class="quiet" aria-label="Close field guide">✕</button></div>
+    <div class="guide-grid">
+      <section><span class="guide-number">01</span><h3>Watch a commander</h3><p>Choose a world, seed and style. Run commander advances an observation-only scripted planner. Pause at any time and step through its exact proposals, authority receipts and persistent memory.</p></section>
+      <section><span class="guide-number">02</span><h3>Take the controls</h3><p>Select a teammate and click an adjacent cardinal tile. Queue move, gather, deposit or work orders, then dispatch the batch. Resources travel in finite cargo; teamwork and energy constrain what can happen.</p></section>
+      <section><span class="guide-number">03</span><h3>Respect uncertainty</h3><p>Fog hides unobserved cells. Faded cells are old observations and may have changed. Observer view deliberately reveals hidden truth for diagnosis; commanders never receive it.</p></section>
+      <section><span class="guide-number">04</span><h3>Inspect actual outcomes</h3><p>An accepted order can still fail during execution. Read the authority ledger and next observation. Commander speech expresses intent and character; it cannot create resources or declare success.</p></section>
+      <section><span class="guide-number">05</span><h3>Author another world</h3><p>Use the terrain brush or edit the full scenario JSON. Adjust logistics, dependencies and scheduled disruptions. A fresh reset keeps experiments separate and reproducible.</p></section>
+      <section><span class="guide-number">06</span><h3>Replay independently</h3><p>Export the observer archive, then open it. Every action is re-executed and checked against recorded outcomes before seeking is enabled. Hashes verify content consistency, not who authored a file.</p></section>
+    </div>
+    <p class="guide-contract">This candidate runs no trained model and performs no training. The existing training pause and historical qualification evidence remain separate. Scripted style is not a claim about learned personality.</p>
+    <p class="small muted">Keyboard: <kbd>Space</kbd> run / pause · <kbd>.</kbd> single step · <kbd>Esc</kbd> pause and clear queued orders</p>
+  </dialog>
+</body>
+</html>
