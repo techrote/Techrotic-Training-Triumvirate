@@ -267,3 +267,80 @@ def test_display_projection_is_detached_without_old_map_copies() -> None:
     summary["last_frame"]["result"]["tick"] = 999
     summary["timeline"].clear()
     assert run.export()["recording_hash"] == before
+
+
+def test_verified_handle_refuses_changed_recorder() -> None:
+    run = recorder()
+    run.step([])
+    verified = verify_replay(run.export())
+    assert verified.to_dict()["verified"] is True
+    verified.recorder.step([])
+    with pytest.raises(ReplayError, match="verified recording changed"):
+        verified.to_dict()
+    fresh = verify_replay(verified.recorder.export())
+    assert fresh.to_dict()["verified"] is True
+    assert fresh.to_dict()["steps"] == 2
+
+
+def test_valid_multiline_decision_communications_roundtrip() -> None:
+    from techrotic_training_triumvirate.worldlab.cognition import (
+        DECISION_PROTOCOL,
+        parse_decision,
+    )
+
+    run = recorder()
+    decision = parse_decision(
+        {
+            "protocol": DECISION_PROTOCOL,
+            "id": "multiline",
+            "generation": 0,
+            "actions": [],
+            "source": {
+                "kind": "manual",
+                "policy_id": "human-operator",
+                "policy_version": "worldlab-manual-v1",
+            },
+            "communications": [
+                {
+                    "channel": "team",
+                    "intent": "report",
+                    "text": "First line\nSecond line\twith an inert tab.",
+                    "objective_id": None,
+                    "unit_ids": [],
+                }
+            ],
+        }
+    )
+    run.step(
+        decision.actions,
+        source=decision.source,
+        communications=decision.communications,
+    )
+    assert verify_replay(run.export()).to_dict()["steps"] == 1
+    assert run.steps[0]["submission"]["communications"] == decision.communications
+
+
+@pytest.mark.parametrize("invalid", ["intent", "count", "length", "missing"])
+def test_replay_uses_the_decision_communication_contract(invalid: str) -> None:
+    message = {
+        "channel": "team",
+        "intent": "report",
+        "text": "A bounded report.",
+        "objective_id": None,
+        "unit_ids": [],
+    }
+    messages = [message]
+    if invalid == "intent":
+        message["intent"] = "world-success-created"
+    elif invalid == "count":
+        messages = [dict(message) for _ in range(5)]
+    elif invalid == "length":
+        message["text"] = "x" * 513
+    else:
+        del message["objective_id"]
+    run = recorder()
+    before = run.authority.state_hash()
+    with pytest.raises(ReplayError):
+        run.step([], communications=messages)
+    assert run.step_count == 0
+    assert run.authority.state_hash() == before

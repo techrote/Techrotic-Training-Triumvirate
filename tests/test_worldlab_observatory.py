@@ -356,3 +356,41 @@ def test_direct_replay_import_and_seek_use_actual_http(
 def test_server_refuses_non_loopback_binding(host: str) -> None:
     with pytest.raises(ObservatoryError, match="loopback"):
         create_server(session(), host=host, port=0)
+
+
+def test_reset_retains_authored_edits_to_a_catalogue_id() -> None:
+    run = ObservatorySession("floodplain-relief", seed=7319)
+    factory = run.scenario_document()
+    authored = run.scenario_document()
+    authored["title"] = "A deliberately edited expedition"
+    authored["cells"][0]["terrain"] = "ruins"
+    run.apply_scenario(authored)
+    expected = run.scenario_document()
+    run.step([])
+    run.reset("floodplain-relief", 7319, "pathfinder")
+    assert run.authority.tick == 0
+    assert run.scenario_document() == expected
+    assert run.style == "pathfinder"
+    run.reset("floodplain-relief", 7319, "steward", regenerate=True)
+    assert run.scenario_document() == factory
+
+
+def test_scripted_control_can_resume_after_manual_generation_gaps() -> None:
+    run = session()
+    run.step()
+    run.step([])
+    run.step([])
+    run.step([])
+    result = run.step()
+    assert result["tick"] == 5
+    assert run.snapshot()["controller"]["memory"] is not None
+
+
+def test_commander_receipt_projection_has_no_private_digest() -> None:
+    run = session()
+    run.step([])
+    commander = run.snapshot("commander")
+    assert "state_hash" not in commander["last_step"]
+    assert commander["diagnostics"]["surface"].startswith("operator-only")
+    assert "authoritative_current_state_hash" in commander["diagnostics"]
+    assert "state_hash" in run.snapshot("observer")["last_step"]

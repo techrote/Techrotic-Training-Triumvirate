@@ -79,6 +79,7 @@ def _visible_step(
         observation = result["observation"]
         result["events"] = copy.deepcopy(observation.get("events", []))
         result["results"] = copy.deepcopy(observation.get("feedback", []))
+        result.pop("state_hash", None)
     return cast(dict[str, Any], result)
 
 
@@ -133,17 +134,26 @@ class ObservatorySession:
         scenario_id: str | None = None,
         seed: int | None = None,
         style: str | None = None,
+        *,
+        regenerate: bool = False,
     ) -> dict[str, Any]:
         with self._lock:
             new_style = _style(style if style is not None else self.style)
+            if type(regenerate) is not bool:
+                raise ObservatoryError("regenerate must be a boolean")
             current = self.recorder.scenario
-            if scenario_id is None and seed is None:
+            selected_id = current.id if scenario_id is None else scenario_id
+            selected_seed = current.seed if seed is None else seed
+            if (
+                not regenerate
+                and selected_id == current.id
+                and selected_seed == current.seed
+            ):
+                # Reset the actual authored document, including edits to a
+                # catalogue scenario. Reloading a preset is a distinct action.
                 spec = Scenario.from_dict(current.to_dict())
             else:
-                spec = make_scenario(
-                    scenario_id if scenario_id is not None else current.id,
-                    seed=seed if seed is not None else current.seed,
-                )
+                spec = make_scenario(selected_id, seed=selected_seed)
             recorder = ReplayRecorder(spec, source_revision=self.source_revision)
             self.style = new_style
             self._install(recorder, replay=False)
@@ -245,7 +255,7 @@ class ObservatorySession:
                 "view_description": (
                     "Privileged observer; hidden state never enters the controller."
                     if view == "observer"
-                    else "Currently observed and explicitly remembered world facts."
+                    else "Map/events are admitted facts; run metadata is operator-only."
                 ),
                 "scenario": {
                     "id": scenario.id,
@@ -288,6 +298,7 @@ class ObservatorySession:
                 "recent_events": history["events"],
                 "communications": history["communications"],
                 "diagnostics": {
+                    "surface": "operator-only; never commander input",
                     "accepted": history["accepted"],
                     "rejected": history["rejected"],
                     "steps": self._cursor,
@@ -502,13 +513,19 @@ class _Handler(BaseHTTPRequestHandler):
                     )
                 session.step(None if body["mode"] == "scripted" else body["actions"])
             elif path == "/api/reset":
-                _request_fields(body, {"scenario_id", "seed", "style"})
+                fields = {"scenario_id", "seed", "style"}
+                if "regenerate" in body:
+                    fields.add("regenerate")
+                _request_fields(body, fields)
                 if not isinstance(body["scenario_id"], str):
                     raise ObservatoryError("scenario_id must be a string")
                 if type(body["seed"]) is not int:
                     raise ObservatoryError("seed must be an integer")
                 session.reset(
-                    body["scenario_id"], body["seed"], _style(body["style"])
+                    body["scenario_id"],
+                    body["seed"],
+                    _style(body["style"]),
+                    regenerate=body.get("regenerate", False),
                 )
             elif path == "/api/scenario/validate":
                 _request_fields(body, {"scenario"})
