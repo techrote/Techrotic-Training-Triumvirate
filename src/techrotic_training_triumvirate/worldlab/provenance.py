@@ -3,6 +3,7 @@
 Only the executing laboratory and canonical JSON/schema helpers are inspected.
 Training data, historical evidence and protected evaluation inputs are not read.
 """
+
 from __future__ import annotations
 
 import hashlib

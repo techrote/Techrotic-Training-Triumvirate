@@ -1,4 +1,5 @@
 """Dependency-free experimental world observatory and replay commands."""
+
 from __future__ import annotations
 
 import argparse
