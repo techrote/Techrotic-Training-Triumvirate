@@ -93,8 +93,10 @@ def build_parser() -> argparse.ArgumentParser:
     runtime_demo.add_argument("--output", type=Path)
 
     from .experiments.cli import add_experiments_parser
+    from .worldlab.cli import add_worldlab_parser
 
     add_experiments_parser(subparsers)
+    add_worldlab_parser(subparsers)
     return parser
 
 
@@ -102,6 +104,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Run the TTT developer CLI."""
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.command == "worldlab":
+        from .worldlab.cli import run_worldlab
+
+        return run_worldlab(args, parser)
 
     if args.command == "experiments":
         from .experiments.cli import run_experiments
