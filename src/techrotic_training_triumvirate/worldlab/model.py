@@ -1,6 +1,9 @@
 """Strict, bounded contracts for the separate experimental world laboratory."""
+
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from dataclasses import dataclass
 from typing import cast
@@ -9,7 +12,6 @@ from techrotic_training_triumvirate.schemas import (
     JsonObject,
     JsonValue,
     canonical_json,
-    content_hash,
 )
 
 SCENARIO_VERSION = "worldlab-scenarios-v1"
@@ -31,8 +33,13 @@ CAPABILITIES: dict[str, tuple[str, ...]] = {
     "medic": ("move", "gather", "carry", "work", "medic"),
 }
 MOVE_COST = {
-    "plains": 1, "forest": 2, "marsh": 3, "ridge": 2,
-    "water": 1, "ruins": 2, "bridge": 1,
+    "plains": 1,
+    "forest": 2,
+    "marsh": 3,
+    "ridge": 2,
+    "water": 1,
+    "ruins": 2,
+    "bridge": 1,
 }
 type Position = tuple[int, int]
 type Stock = tuple[tuple[str, int], ...]
@@ -40,6 +47,24 @@ type Stock = tuple[tuple[str, int], ...]
 
 class WorldLabError(ValueError):
     """An untrusted laboratory document violates its explicit contract."""
+
+
+def json_hash(value: JsonValue) -> str:
+    """Hash validated inert JSON using the canonical TTT byte encoding.
+
+    World laboratory records contain ordinary JSON only. Skipping generic
+    SchemaRecord/Mapping normalization avoids a recursive second walk of every
+    map cell on each tick. This is not an untrusted-object validator; strict
+    scenario/action parsing must happen first.
+    """
+    encoded = json.dumps(
+        value,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+        allow_nan=False,
+    )
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
 def object_value(value: object, name: str) -> JsonObject:
@@ -102,8 +127,7 @@ def stock(value: object, name: str) -> Stock:
     if set(raw) - set(RESOURCES):
         raise WorldLabError(f"{name} contains an unsupported resource")
     checked = {
-        key: integer(amount, f"{name}.{key}", 0, 64)
-        for key, amount in raw.items()
+        key: integer(amount, f"{name}.{key}", 0, 64) for key, amount in raw.items()
     }
     return tuple(sorted((key, amount) for key, amount in checked.items() if amount))
 
@@ -125,8 +149,10 @@ class CellSpec:
 
     def to_dict(self) -> JsonObject:
         return {
-            "position": pos_json(self.position), "terrain": self.terrain,
-            "resources": stock_json(self.resources), "hazard": self.hazard,
+            "position": pos_json(self.position),
+            "terrain": self.terrain,
+            "resources": stock_json(self.resources),
+            "hazard": self.hazard,
         }
 
 
@@ -143,9 +169,13 @@ class UnitSpec:
 
     def to_dict(self) -> JsonObject:
         return {
-            "id": self.id, "name": self.name, "role": self.role,
-            "position": pos_json(self.position), "max_energy": self.max_energy,
-            "capacity": self.capacity, "energy": self.energy,
+            "id": self.id,
+            "name": self.name,
+            "role": self.role,
+            "position": pos_json(self.position),
+            "max_energy": self.max_energy,
+            "capacity": self.capacity,
+            "energy": self.energy,
             "cargo": stock_json(self.cargo),
         }
 
@@ -165,12 +195,16 @@ class ObjectiveSpec:
 
     def to_dict(self) -> JsonObject:
         return {
-            "id": self.id, "name": self.name, "position": pos_json(self.position),
-            "kind": self.kind, "requires": stock_json(self.requires),
+            "id": self.id,
+            "name": self.name,
+            "position": pos_json(self.position),
+            "kind": self.kind,
+            "requires": stock_json(self.requires),
             "work_required": self.work_required,
             "required_workers": self.required_workers,
             "required_capability": self.required_capability,
-            "prerequisites": list(self.prerequisites), "deadline": self.deadline,
+            "prerequisites": list(self.prerequisites),
+            "deadline": self.deadline,
         }
 
 
@@ -185,9 +219,12 @@ class EnvironmentEvent:
 
     def to_dict(self) -> JsonObject:
         return {
-            "id": self.id, "tick": self.tick, "kind": self.kind,
+            "id": self.id,
+            "tick": self.tick,
+            "kind": self.kind,
             "positions": [pos_json(p) for p in self.positions],
-            "value": self.value, "announcement": self.announcement,
+            "value": self.value,
+            "announcement": self.announcement,
         }
 
 
@@ -210,10 +247,16 @@ class Scenario:
 
     def to_dict(self) -> JsonObject:
         return {
-            "schema": "ttt.worldlab.scenario", "version": 1,
-            "generator_version": self.generator_version, "id": self.id,
-            "title": self.title, "description": self.description, "seed": self.seed,
-            "width": self.width, "height": self.height, "max_ticks": self.max_ticks,
+            "schema": "ttt.worldlab.scenario",
+            "version": 1,
+            "generator_version": self.generator_version,
+            "id": self.id,
+            "title": self.title,
+            "description": self.description,
+            "seed": self.seed,
+            "width": self.width,
+            "height": self.height,
+            "max_ticks": self.max_ticks,
             "cells": [cell.to_dict() for cell in self.cells],
             "units": [unit.to_dict() for unit in self.units],
             "objectives": [objective.to_dict() for objective in self.objectives],
@@ -221,7 +264,7 @@ class Scenario:
         }
 
     def content_hash(self) -> str:
-        return content_hash(self.to_dict())
+        return json_hash(self.to_dict())
 
     @classmethod
     def from_dict(cls, value: object) -> Scenario:
@@ -229,9 +272,20 @@ class Scenario:
         fields(
             raw,
             {
-                "schema", "version", "generator_version", "id", "title",
-                "description", "seed", "width", "height", "max_ticks", "cells",
-                "units", "objectives", "events",
+                "schema",
+                "version",
+                "generator_version",
+                "id",
+                "title",
+                "description",
+                "seed",
+                "width",
+                "height",
+                "max_ticks",
+                "cells",
+                "units",
+                "objectives",
+                "events",
             },
             "scenario",
         )
@@ -265,8 +319,16 @@ class Scenario:
             unit = object_value(item, "unit")
             fields(
                 unit,
-                {"id", "name", "role", "position", "max_energy", "capacity",
-                 "energy", "cargo"},
+                {
+                    "id",
+                    "name",
+                    "role",
+                    "position",
+                    "max_energy",
+                    "capacity",
+                    "energy",
+                    "cargo",
+                },
                 "unit",
             )
             max_energy = integer(unit["max_energy"], "unit.max_energy", 4, 40)
@@ -280,7 +342,8 @@ class Scenario:
                     text_value(unit["name"], "unit.name", 64),
                     choice(unit["role"], "unit.role", ROLES),
                     position(unit["position"], "unit.position", width, height),
-                    max_energy, capacity,
+                    max_energy,
+                    capacity,
                     integer(unit["energy"], "unit.energy", 0, max_energy),
                     cargo,
                 )
@@ -296,8 +359,15 @@ class Scenario:
             fields(
                 obj,
                 {
-                    "id", "name", "position", "kind", "requires", "work_required",
-                    "required_workers", "required_capability", "prerequisites",
+                    "id",
+                    "name",
+                    "position",
+                    "kind",
+                    "requires",
+                    "work_required",
+                    "required_workers",
+                    "required_capability",
+                    "prerequisites",
                     "deadline",
                 },
                 "objective",
@@ -316,29 +386,30 @@ class Scenario:
                     choice(obj["kind"], "objective.kind", KINDS),
                     stock(obj["requires"], "objective.requires"),
                     integer(obj["work_required"], "work_required", 0, 64),
-                    integer(
-                        obj["required_workers"], "required_workers", 1, len(units)
-                    ),
+                    integer(obj["required_workers"], "required_workers", 1, len(units)),
                     choice(
                         obj["required_capability"],
-                        "required_capability", all_capabilities,
+                        "required_capability",
+                        all_capabilities,
                     ),
                     prerequisites,
-                    None if obj["deadline"] is None
+                    None
+                    if obj["deadline"] is None
                     else integer(obj["deadline"], "deadline", 1, max_ticks),
                 )
             )
         ids = {obj.id for obj in objectives}
         if len(ids) != len(objectives) or ids & {unit.id for unit in units}:
             raise WorldLabError("objective IDs must be unique and distinct from units")
-        for obj in objectives:
-            if set(obj.prerequisites) - ids or obj.id in obj.prerequisites:
+        for objective in objectives:
+            if (
+                set(objective.prerequisites) - ids
+                or objective.id in objective.prerequisites
+            ):
                 raise WorldLabError("unknown or self-referencing prerequisite")
         reached: set[str] = set()
         while len(reached) < len(objectives):
-            ready = {
-                obj.id for obj in objectives if set(obj.prerequisites) <= reached
-            }
+            ready = {obj.id for obj in objectives if set(obj.prerequisites) <= reached}
             if ready <= reached:
                 raise WorldLabError("objective dependency graph must be acyclic")
             reached |= ready
@@ -361,12 +432,15 @@ class Scenario:
                 EnvironmentEvent(
                     identifier(event["id"], "event.id"),
                     integer(event["tick"], "event.tick", 1, max_ticks),
-                    kind, positions,
+                    kind,
+                    positions,
                     choice(
-                        event["value"], "event.value",
+                        event["value"],
+                        "event.value",
                         HAZARDS if kind == "hazard" else TERRAINS,
                     ),
-                    None if event["announcement"] is None
+                    None
+                    if event["announcement"] is None
                     else text_value(event["announcement"], "event.announcement", 200),
                 )
             )
@@ -377,7 +451,9 @@ class Scenario:
             text_value(raw["title"], "title", 100),
             text_value(raw["description"], "description", 1200),
             integer(raw["seed"], "seed", 0, 2**31 - 1),
-            width, height, max_ticks,
+            width,
+            height,
+            max_ticks,
             tuple(sorted(cells, key=lambda c: (c.position[1], c.position[0]))),
             tuple(sorted(units, key=lambda u: u.id)),
             tuple(sorted(objectives, key=lambda o: o.id)),
@@ -404,12 +480,23 @@ class Action:
         raw = object_value(value, "action")
         common = {"protocol", "id", "generation", "unit_id", "op"}
         op = choice(
-            raw.get("op"), "op",
-            ("move", "gather", "deposit", "transfer", "work", "scout",
-             "rest", "wait", "cancel"),
+            raw.get("op"),
+            "op",
+            (
+                "move",
+                "gather",
+                "deposit",
+                "transfer",
+                "work",
+                "scout",
+                "rest",
+                "wait",
+                "cancel",
+            ),
         )
         extra: dict[str, set[str]] = {
-            "move": {"target"}, "gather": {"resource", "amount"},
+            "move": {"target"},
+            "gather": {"resource", "amount"},
             "deposit": {"target_id", "resource", "amount"},
             "transfer": {"target_id", "resource", "amount"},
             "work": {"target_id"},
@@ -420,21 +507,23 @@ class Action:
         return cls(
             identifier(raw["id"], "action.id"),
             integer(raw["generation"], "generation", 0, MAX_TICKS),
-            identifier(raw["unit_id"], "unit_id"), op,
-            position(raw["target"], "target", width, height)
-            if op == "move" else None,
-            identifier(raw["target_id"], "target_id")
-            if "target_id" in raw else None,
+            identifier(raw["unit_id"], "unit_id"),
+            op,
+            position(raw["target"], "target", width, height) if op == "move" else None,
+            identifier(raw["target_id"], "target_id") if "target_id" in raw else None,
             choice(raw["resource"], "resource", RESOURCES)
-            if "resource" in raw else None,
-            integer(raw["amount"], "amount", 1, 8)
-            if "amount" in raw else None,
+            if "resource" in raw
+            else None,
+            integer(raw["amount"], "amount", 1, 8) if "amount" in raw else None,
         )
 
     def to_dict(self) -> JsonObject:
         result: JsonObject = {
-            "protocol": ACTION_PROTOCOL, "id": self.id,
-            "generation": self.generation, "unit_id": self.unit_id, "op": self.op,
+            "protocol": ACTION_PROTOCOL,
+            "id": self.id,
+            "generation": self.generation,
+            "unit_id": self.unit_id,
+            "op": self.op,
         }
         if self.target is not None:
             result["target"] = pos_json(self.target)

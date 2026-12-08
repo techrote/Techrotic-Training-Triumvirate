@@ -1,4 +1,5 @@
 """New scenario identity, conservation and independent construction witnesses."""
+
 from __future__ import annotations
 
 from collections import deque
@@ -68,9 +69,7 @@ def test_finite_scenarios_have_supply_for_declared_material_demand() -> None:
 
 
 def _unit(world: WorldLabAuthority, id: str) -> dict:
-    return next(
-        u for u in world.private_snapshot()["units"] if u["id"] == id
-    )
+    return next(u for u in world.private_snapshot()["units"] if u["id"] == id)
 
 
 def _command(world: WorldLabAuthority, id: str, op: str, **extra: object) -> None:
@@ -78,7 +77,8 @@ def _command(world: WorldLabAuthority, id: str, op: str, **extra: object) -> Non
         "protocol": ACTION_PROTOCOL,
         "id": f"witness-{world.tick}-{id}-{op}",
         "generation": world.generation,
-        "unit_id": id, "op": op,
+        "unit_id": id,
+        "op": op,
     }
     action.update(extra)
     result = world.step([action])
@@ -88,10 +88,7 @@ def _command(world: WorldLabAuthority, id: str, op: str, **extra: object) -> Non
 
 def _path(world: WorldLabAuthority, start: tuple, targets: set) -> list | None:
     snapshot = world.private_snapshot()
-    allowed = {
-        (cell["x"], cell["y"])
-        for cell in snapshot["cells"] if cell["passable"]
-    }
+    allowed = {(cell["x"], cell["y"]) for cell in snapshot["cells"] if cell["passable"]}
     queue = deque([(start, [])])
     visited = {start}
     while queue:
@@ -143,8 +140,7 @@ def _construct(world: WorldLabAuthority, id: str) -> None:
     It proves a scenario is constructible without asserting model competence or
     using private state in the shipped scripted commander.
     """
-    objective = next(o for o in world.private_snapshot()["objectives"]
-                     if o["id"] == id)
+    objective = next(o for o in world.private_snapshot()["objectives"] if o["id"] == id)
     gatherer = "unit-3"
     for resource, required in objective["requires"].items():
         remaining = required
@@ -170,7 +166,8 @@ def _construct(world: WorldLabAuthority, id: str) -> None:
                 if _unit(world, gatherer)["energy"] < 1:
                     _command(world, gatherer, "rest")
                 cell = next(
-                    c for c in world.private_snapshot()["cells"]
+                    c
+                    for c in world.private_snapshot()["cells"]
                     if (c["x"], c["y"]) == destination
                 )
                 amount = min(8, remaining, cell["resources"].get(resource, 0))
@@ -183,12 +180,15 @@ def _construct(world: WorldLabAuthority, id: str) -> None:
             _travel(world, gatherer, _adjacent(world, objective["position"]))
             amount = min(8, remaining, carried)
             _command(
-                world, gatherer, "deposit",
-                target_id=id, resource=resource, amount=amount,
+                world,
+                gatherer,
+                "deposit",
+                target_id=id,
+                resource=resource,
+                amount=amount,
             )
             remaining -= amount
-    objective = next(o for o in world.private_snapshot()["objectives"]
-                     if o["id"] == id)
+    objective = next(o for o in world.private_snapshot()["objectives"] if o["id"] == id)
     if objective["status"] == "complete":
         return
     capability = objective["required_capability"]
@@ -208,8 +208,9 @@ def _construct(world: WorldLabAuthority, id: str) -> None:
             _command(world, worker, "rest")
         _command(world, worker, "work", target_id=id)
     while True:
-        objective = next(o for o in world.private_snapshot()["objectives"]
-                         if o["id"] == id)
+        objective = next(
+            o for o in world.private_snapshot()["objectives"] if o["id"] == id
+        )
         if objective["status"] == "complete":
             break
         assert not world.done, objective
@@ -232,9 +233,9 @@ def test_independent_observer_construction_witness_completes(id: str) -> None:
     while not world.done:
         snapshot = world.private_snapshot()
         ready = [
-            obj for obj in snapshot["objectives"]
-            if obj["id"] not in finished
-            and set(obj["prerequisites"]) <= finished
+            obj
+            for obj in snapshot["objectives"]
+            if obj["id"] not in finished and set(obj["prerequisites"]) <= finished
         ]
         assert ready
         current = min(ready, key=lambda item: item["id"])

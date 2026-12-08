@@ -3,6 +3,7 @@
 These scenarios are new model-free development material. They are unrelated to
 the protected historical evaluation catalogue and do not admit a trained model.
 """
+
 from __future__ import annotations
 
 import random
@@ -24,22 +25,26 @@ from .model import (
 DEFAULT_SCENARIO = "floodplain-relief"
 _CATALOG: tuple[tuple[str, str, str], ...] = (
     (
-        "floodplain-relief", "The Lantern Floodplain",
+        "floodplain-relief",
+        "The Lantern Floodplain",
         "Rebuild a crossing, deliver medical supplies and restore a river relay "
         "while floodwater closes an alternative route.",
     ),
     (
-        "island-expedition", "The Glass Island Chain",
+        "island-expedition",
+        "The Glass Island Chain",
         "Build two cooperative spans, survey a newly reached island and carry "
         "lumen cells to a distant beacon under changing tides.",
     ),
     (
-        "winter-relay", "The Winter Signal",
+        "winter-relay",
+        "The Winter Signal",
         "Provision a relay, reach a stranded expedition and rebuild the final "
         "signal while storms drain energy and a snow bridge collapses.",
     ),
     (
-        "ashfall-salvage", "Ashfall Archive",
+        "ashfall-salvage",
+        "Ashfall Archive",
         "Protect a supply corridor, open a medical post and retrieve energy "
         "cells for an archive beacon before fire consumes local timber.",
     ),
@@ -75,14 +80,20 @@ def _objective(
     deadline: int | None = None,
 ) -> ObjectiveSpec:
     return ObjectiveSpec(
-        id, name, point, kind, tuple(sorted(requires.items())), work,
-        workers, capability, prerequisites, deadline,
+        id,
+        name,
+        point,
+        kind,
+        tuple(sorted(requires.items())),
+        work,
+        workers,
+        capability,
+        prerequisites,
+        deadline,
     )
 
 
-def make_scenario(
-    scenario_id: str = DEFAULT_SCENARIO, seed: int = 24301
-) -> Scenario:
+def make_scenario(scenario_id: str = DEFAULT_SCENARIO, seed: int = 24301) -> Scenario:
     """Generate an explicit blueprint; no runtime random source is consulted."""
     integer(seed, "seed", 0, 2**31 - 1)
     descriptions = {item[0]: item[1:] for item in _CATALOG}
@@ -92,8 +103,7 @@ def make_scenario(
     width = 12 if scenario_id in {"island-expedition", "winter-relay"} else 10
     height = 8
     cells = {
-        (x, y): CellSpec((x, y), "plains")
-        for y in range(height) for x in range(width)
+        (x, y): CellSpec((x, y), "plains") for y in range(height) for x in range(width)
     }
     # Small terrain changes vary travel costs while retaining a connected base.
     for point, cell in tuple(cells.items()):
@@ -106,13 +116,15 @@ def make_scenario(
         cells[point] = replace(cells[point], terrain=value)
 
     def supplies(point: Position, resources: dict[str, int]) -> None:
-        cells[point] = replace(
-            cells[point], resources=tuple(sorted(resources.items()))
-        )
+        cells[point] = replace(cells[point], resources=tuple(sorted(resources.items())))
 
     def event(
-        id: str, tick: int, kind: str, points: tuple[Position, ...],
-        value: str, announcement: str | None = None,
+        id: str,
+        tick: int,
+        kind: str,
+        points: tuple[Position, ...],
+        value: str,
+        announcement: str | None = None,
     ) -> EnvironmentEvent:
         return EnvironmentEvent(id, tick, kind, points, value, announcement)
 
@@ -128,29 +140,55 @@ def make_scenario(
         supplies((7, 6), {"lumen": 8, "alloy": 4})
         objectives = (
             _objective(
-                "crossing", "Repair Lantern Crossing", (5, 4), "bridge",
-                {"timber": 4, "alloy": 2}, 6, 2, "engineer",
+                "crossing",
+                "Repair Lantern Crossing",
+                (5, 4),
+                "bridge",
+                {"timber": 4, "alloy": 2},
+                6,
+                2,
+                "engineer",
             ),
             _objective(
-                "relief", "Deliver the Refuge Supplies", (8, 3), "delivery",
-                {"rations": 5, "medicine": 3}, 0,
-                prerequisites=("crossing",), deadline=220,
+                "relief",
+                "Deliver the Refuge Supplies",
+                (8, 3),
+                "delivery",
+                {"rations": 5, "medicine": 3},
+                0,
+                prerequisites=("crossing",),
+                deadline=220,
             ),
             _objective(
-                "river-relay", "Restore the River Relay", (8, 6), "relay",
-                {"lumen": 4, "alloy": 2}, 6, 2, "engineer",
-                ("relief",), 256,
+                "river-relay",
+                "Restore the River Relay",
+                (8, 6),
+                "relay",
+                {"lumen": 4, "alloy": 2},
+                6,
+                2,
+                "engineer",
+                ("relief",),
+                256,
             ),
         )
         flood_points = ((4, 4), (5, 7), (4, 6))
         events = (
             event(
-                "rising-water", 8 + weather_offset, "hazard", flood_points,
-                "flood", "River gauges report rising floodwater.",
+                "rising-water",
+                8 + weather_offset,
+                "hazard",
+                flood_points,
+                "flood",
+                "River gauges report rising floodwater.",
             ),
             event(
-                "water-recedes", 22 + weather_offset, "hazard", flood_points,
-                "clear", "River gauges report that the flood is receding.",
+                "water-recedes",
+                22 + weather_offset,
+                "hazard",
+                flood_points,
+                "clear",
+                "River gauges report that the flood is receding.",
             ),
             event("far-bank-erosion", 38, "terrain", ((7, 4),), "marsh"),
         )
@@ -165,41 +203,81 @@ def make_scenario(
         supplies((7, 3), {"lumen": 8})
         objectives = (
             _objective(
-                "span-west", "Build the Western Span", (4, 3), "bridge",
-                {"timber": 4, "alloy": 2}, 6, 2, "engineer",
+                "span-west",
+                "Build the Western Span",
+                (4, 3),
+                "bridge",
+                {"timber": 4, "alloy": 2},
+                6,
+                2,
+                "engineer",
             ),
             _objective(
-                "survey-garden", "Survey the Glass Garden", (6, 2), "survey",
-                {}, 4, 1, "survey", ("span-west",),
+                "survey-garden",
+                "Survey the Glass Garden",
+                (6, 2),
+                "survey",
+                {},
+                4,
+                1,
+                "survey",
+                ("span-west",),
             ),
             _objective(
-                "span-east", "Build the Eastern Span", (8, 5), "bridge",
-                {"timber": 4, "alloy": 2}, 8, 2, "engineer",
+                "span-east",
+                "Build the Eastern Span",
+                (8, 5),
+                "bridge",
+                {"timber": 4, "alloy": 2},
+                8,
+                2,
+                "engineer",
                 ("survey-garden",),
             ),
             _objective(
-                "beacon", "Light the Distant Beacon", (10, 2), "beacon",
-                {"lumen": 4, "alloy": 2}, 6, 2, "engineer",
-                ("span-east",), 384,
+                "beacon",
+                "Light the Distant Beacon",
+                (10, 2),
+                "beacon",
+                {"lumen": 4, "alloy": 2},
+                6,
+                2,
+                "engineer",
+                ("span-east",),
+                384,
             ),
         )
         events = (
             event(
-                "island-squall", 10 + weather_offset, "hazard",
-                ((5, 3), (6, 3), (7, 3)), "storm",
+                "island-squall",
+                10 + weather_offset,
+                "hazard",
+                ((5, 3), (6, 3), (7, 3)),
+                "storm",
                 "A squall is crossing the middle island.",
             ),
             event(
-                "squall-passes", 27 + weather_offset, "hazard",
-                ((5, 3), (6, 3), (7, 3)), "clear",
+                "squall-passes",
+                27 + weather_offset,
+                "hazard",
+                ((5, 3), (6, 3), (7, 3)),
+                "clear",
             ),
             event(
-                "high-tide", 40 + weather_offset, "hazard", ((4, 3),),
-                "flood", "A high tide is overtopping the western crossing.",
+                "high-tide",
+                40 + weather_offset,
+                "hazard",
+                ((4, 3),),
+                "flood",
+                "A high tide is overtopping the western crossing.",
             ),
             event(
-                "tide-falls", 56 + weather_offset, "hazard", ((4, 3),),
-                "clear", "The western crossing is draining.",
+                "tide-falls",
+                56 + weather_offset,
+                "hazard",
+                ((4, 3),),
+                "clear",
+                "The western crossing is draining.",
             ),
         )
         max_ticks = 384
@@ -211,36 +289,71 @@ def make_scenario(
         supplies((7, 5), {"lumen": 8, "alloy": 6})
         objectives = (
             _objective(
-                "ridge-station", "Rebuild the Ridge Station", (4, 2), "relay",
-                {"alloy": 4, "lumen": 2}, 8, 2, "engineer",
+                "ridge-station",
+                "Rebuild the Ridge Station",
+                (4, 2),
+                "relay",
+                {"alloy": 4, "lumen": 2},
+                8,
+                2,
+                "engineer",
             ),
             _objective(
-                "north-rescue", "Reach the Stranded Expedition", (8, 1), "rescue",
-                {"medicine": 4, "rations": 4}, 6, 2, "medic",
-                ("ridge-station",), 250,
+                "north-rescue",
+                "Reach the Stranded Expedition",
+                (8, 1),
+                "rescue",
+                {"medicine": 4, "rations": 4},
+                6,
+                2,
+                "medic",
+                ("ridge-station",),
+                250,
             ),
             _objective(
-                "final-signal", "Restore the Final Signal", (10, 6), "relay",
-                {"lumen": 4, "alloy": 4}, 10, 2, "engineer",
-                ("north-rescue",), 320,
+                "final-signal",
+                "Restore the Final Signal",
+                (10, 6),
+                "relay",
+                {"lumen": 4, "alloy": 4},
+                10,
+                2,
+                "engineer",
+                ("north-rescue",),
+                320,
             ),
         )
         storm_points = tuple((x, 2) for x in range(2, 10))
         events = (
             event(
-                "blizzard", 12 + weather_offset, "hazard", storm_points,
-                "storm", "A blizzard is draining exposed crews on the ridge.",
+                "blizzard",
+                12 + weather_offset,
+                "hazard",
+                storm_points,
+                "storm",
+                "A blizzard is draining exposed crews on the ridge.",
             ),
             event(
-                "blizzard-passes", 32 + weather_offset, "hazard",
-                storm_points, "clear",
+                "blizzard-passes",
+                32 + weather_offset,
+                "hazard",
+                storm_points,
+                "clear",
             ),
             event(
-                "snow-bridge-collapse", 44, "terrain", ((6, 4),), "water",
+                "snow-bridge-collapse",
+                44,
+                "terrain",
+                ((6, 4),),
+                "water",
                 "A snow bridge has collapsed; scout an alternative route.",
             ),
             event(
-                "packed-snow", 76, "terrain", ((6, 4),), "ridge",
+                "packed-snow",
+                76,
+                "terrain",
+                ((6, 4),),
+                "ridge",
                 "The collapsed snow bridge has become a rough crossing.",
             ),
         )
@@ -257,42 +370,87 @@ def make_scenario(
         supplies((6, 4), {"timber": 14})
         objectives = (
             _objective(
-                "firebreak", "Establish the Firebreak", (4, 3), "firebreak",
-                {"timber": 4, "alloy": 2}, 6, 2, "engineer",
+                "firebreak",
+                "Establish the Firebreak",
+                (4, 3),
+                "firebreak",
+                {"timber": 4, "alloy": 2},
+                6,
+                2,
+                "engineer",
             ),
             _objective(
-                "medical-post", "Open the Medical Post", (7, 2), "rescue",
-                {"medicine": 4, "rations": 4}, 6, 2, "medic",
-                ("firebreak",), 220,
+                "medical-post",
+                "Open the Medical Post",
+                (7, 2),
+                "rescue",
+                {"medicine": 4, "rations": 4},
+                6,
+                2,
+                "medic",
+                ("firebreak",),
+                220,
             ),
             _objective(
-                "archive-beacon", "Power the Archive Beacon", (8, 6), "beacon",
-                {"lumen": 4, "alloy": 4}, 8, 2, "engineer",
-                ("medical-post",), 288,
+                "archive-beacon",
+                "Power the Archive Beacon",
+                (8, 6),
+                "beacon",
+                {"lumen": 4, "alloy": 4},
+                8,
+                2,
+                "engineer",
+                ("medical-post",),
+                288,
             ),
         )
         fire_points = ((4, 3), (4, 4), (5, 3), (6, 4))
         events = (
             event(
-                "ashfall-ignition", 8 + weather_offset, "hazard", fire_points,
-                "fire", "Ashfall has ignited the old salvage corridor.",
+                "ashfall-ignition",
+                8 + weather_offset,
+                "hazard",
+                fire_points,
+                "fire",
+                "Ashfall has ignited the old salvage corridor.",
             ),
             event(
-                "first-rain", 28 + weather_offset, "hazard", fire_points,
-                "clear", "Rain is suppressing the first fires.",
+                "first-rain",
+                28 + weather_offset,
+                "hazard",
+                fire_points,
+                "clear",
+                "Rain is suppressing the first fires.",
             ),
             event(
-                "ember-front", 44, "hazard", ((8, 5), (9, 5)), "fire",
+                "ember-front",
+                44,
+                "hazard",
+                ((8, 5), (9, 5)),
+                "fire",
                 "An ember front is moving near the archive.",
             ),
             event(
-                "front-passes", 62, "hazard", ((8, 5), (9, 5)), "clear",
+                "front-passes",
+                62,
+                "hazard",
+                ((8, 5), (9, 5)),
+                "clear",
             ),
         )
         max_ticks = 288
     title, description = descriptions[scenario_id]
     scenario = Scenario(
-        scenario_id, title, description, seed, width, height, max_ticks,
-        tuple(cells.values()), _units(), objectives, events,
+        scenario_id,
+        title,
+        description,
+        seed,
+        width,
+        height,
+        max_ticks,
+        tuple(cells.values()),
+        _units(),
+        objectives,
+        events,
     )
     return Scenario.from_dict(scenario.to_dict())
