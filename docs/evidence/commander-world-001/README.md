@@ -81,6 +81,19 @@ replay handles, authored-scenario reset preservation, view-switch response races
 communication validation, source-drift refusal and archive byte inventories.
 Final evidence must identify the source inventory that includes those changes.
 
+The next integrated checkpoint, 50b4326f137ef0e2eb6598026c9c79cad582a437,
+passed unchanged Base CI: **540 tests passed, 3 skipped** on each supported
+Python version, with lint, format and strict type checks passing. Its expanded
+browser run completed all 15 interaction checks, including delayed observer
+responses, valid authoring, reset preservation and replay import/seek. It still
+failed the zero-pageerror gate: a transient canvas smaller than its fixed gutters
+produced a negative circle radius. This application defect was corrected by
+deferring drawing and hit testing until valid geometry exists. The browser test
+now explicitly exercises tiny/hidden canvases and studio close/reopen/resize;
+the pageerror gate remains unchanged. The failed run remains available as
+[laboratory CI run 48191549406](https://github.com/techrote/Techrotic-Training-Triumvirate/actions/runs/48191549406),
+with its screenshots and failure receipt.
+
 An early diagnostic exercise exposed repeated event-history hashing cost.
 The authority now commits the append-only event chain incrementally and forks
 only mutable live state. A shared-host diagnostic for 150 ticks / 600 rest orders

@@ -560,15 +560,19 @@
     }
   }
   function paintMap(canvas, world, authoring = false) {
+    canvas.dataset.ready = "false";
     const context = canvasContext(canvas);
     if (!context) return null;
     const { ctx, width, height } = context;
     const columns = world.width || 1;
     const rows = world.height || 1;
     const size = Math.min((width - 46) / columns, (height - 44) / rows);
+    ctx.fillStyle = "#09171b"; ctx.fillRect(0, 0, width, height);
+    // Hidden or transiently narrow layouts can leave no room after the gutters.
+    // Defer drawing and hit testing until a resize provides positive tile geometry.
+    if (!Number.isFinite(size) || size < 1) return null;
     const ox = (width - columns * size) / 2;
     const oy = (height - rows * size) / 2;
-    ctx.fillStyle = "#09171b"; ctx.fillRect(0, 0, width, height);
     const cells = new Map(list(world.cells).map(cell => [cell.x + "," + cell.y, cell]));
     ctx.font = "8px " + getComputedStyle(document.documentElement).getPropertyValue("--mono");
     ctx.textAlign = "center"; ctx.textBaseline = "middle";

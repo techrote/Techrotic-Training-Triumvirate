@@ -159,6 +159,88 @@ def _open_studio_json(page: Page) -> None:
     page.locator("#studio-json").wait_for(state="visible")
 
 
+def _canvas_resize_regression(page: Page, output: Path) -> dict[str, object]:
+    """Exercise real canvas layout below its gutters, hidden, and after reopening."""
+    original_viewport = page.viewport_size
+    before_tick = _tick(page)
+    page.locator("#studio-open").click()
+    page.locator("#studio-dialog").wait_for(state="visible")
+    page.locator('#studio-map[data-ready="true"]').wait_for()
+    try:
+        layouts = page.evaluate(
+            """async () => {
+              const canvases = ['world-map', 'studio-map'].map(id =>
+                document.getElementById(id));
+              const styles = canvases.map(canvas => canvas.getAttribute('style'));
+              const measure = () => canvases.map(canvas => {
+                const rect = canvas.getBoundingClientRect();
+                return {id: canvas.id, width: rect.width, height: rect.height,
+                  ready: canvas.dataset.ready};
+              });
+              const repaint = async () => {
+                window.dispatchEvent(new Event('resize'));
+                await new Promise(resolve => requestAnimationFrame(resolve));
+              };
+              try {
+                for (const canvas of canvases) {
+                  canvas.style.width = '32px';
+                  canvas.style.height = '32px';
+                }
+                await repaint();
+                const tiny = measure();
+                for (const canvas of canvases) canvas.style.display = 'none';
+                await repaint();
+                return {tiny, hidden: measure()};
+              } finally {
+                canvases.forEach((canvas, index) => {
+                  if (styles[index] === null) canvas.removeAttribute('style');
+                  else canvas.setAttribute('style', styles[index]);
+                });
+                await repaint();
+              }
+            }"""
+        )
+        for canvas in layouts["tiny"]:
+            assert 0 < canvas["width"] <= 32 and 0 < canvas["height"] <= 32
+            assert canvas["ready"] == "false", "tiny canvas must defer map drawing"
+        for canvas in layouts["hidden"]:
+            assert canvas["width"] == canvas["height"] == 0
+            assert canvas["ready"] == "false", "hidden canvas must defer map drawing"
+        page.locator('#studio-map[data-ready="true"]').wait_for()
+        page.locator("#studio-close").click()
+        page.locator("#studio-dialog").wait_for(state="hidden")
+        page.set_viewport_size({"width": 900, "height": 780})
+        _render_boundary(page)
+        page.locator("#studio-open").click()
+        page.locator("#studio-dialog").wait_for(state="visible")
+        page.locator('#studio-map[data-ready="true"]').wait_for()
+        page.wait_for_function(
+            """() => {
+              const canvas = document.getElementById('studio-map');
+              const rect = canvas.getBoundingClientRect();
+              const ratio = Math.min(2, window.devicePixelRatio || 1);
+              return rect.width > 46 && rect.height > 44 &&
+                canvas.width === Math.round(rect.width * ratio) &&
+                canvas.height === Math.round(rect.height * ratio);
+            }"""
+        )
+        page.screenshot(
+            path=str(output / "studio-reopened-resized.png"), full_page=True
+        )
+        assert _tick(page) == before_tick
+        return {
+            "layouts": layouts,
+            "reopened_viewport": page.viewport_size,
+            "passed": True,
+        }
+    finally:
+        if page.locator("#studio-dialog").is_visible():
+            page.locator("#studio-close").click()
+        if original_viewport is not None:
+            page.set_viewport_size(original_viewport)
+        _render_boundary(page)
+
+
 def run(
     output: Path,
     browser_executable: str | None = None,
@@ -268,6 +350,13 @@ def run(
             verified = verify_replay(replay_path.read_bytes()).to_dict()
             result["replay_verification"] = verified
             checks.append("browser-exported trace independently replays")
+
+            stage = "canvas layout and studio reopening"
+            result["canvas_resize"] = _canvas_resize_regression(page, output)
+            assert not errors, errors
+            checks.append(
+                "tiny and hidden canvases recover after studio resize and reopening"
+            )
 
             stage = "invalid scenario refusal"
             _open_studio_json(page)
