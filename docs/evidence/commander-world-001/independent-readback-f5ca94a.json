@@ -1,0 +1,1445 @@
+{
+  "admission_eligible": false,
+  "artifacts": [
+    {
+      "accepted_commands": 5016,
+      "all_ledgers_balanced": true,
+      "artifact": "final-linux.zip",
+      "artifact_sha256": "17d45a8595c5df5e9344a10da618f7aa3206ef2ac243c6f93ff8efc7b33dcbcc",
+      "cases": [
+        {
+          "accepted_commands": 132,
+          "case": [
+            "floodplain-relief",
+            "steward",
+            24301
+          ],
+          "completed": 3,
+          "execution_failures": {
+            "BLOCKED": 1
+          },
+          "failures_with_unit": 1,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 1,
+          "recording_hash": "3e423fafc3b8b5ef6090d018b965b230d11914a74dd18cfda79b1b1ca19e91e5",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 60,
+          "trace_sha256": "a2fe855b1b96468c562e4b38ead9d3df8700b525f7599dac8a5b153788f17da0"
+        },
+        {
+          "accepted_commands": 129,
+          "case": [
+            "floodplain-relief",
+            "steward",
+            24302
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "1f4257e03ef7d2f6d867e1f5fac45efeadca5c98e2058c9c9a02336383d5a9c4",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 58,
+          "trace_sha256": "bf65eeee8ac0c855627c59dd1555b83acae0292cd75d8b90aca33aad1c08d941"
+        },
+        {
+          "accepted_commands": 131,
+          "case": [
+            "floodplain-relief",
+            "steward",
+            24303
+          ],
+          "completed": 3,
+          "execution_failures": {
+            "BLOCKED": 1
+          },
+          "failures_with_unit": 1,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 1,
+          "recording_hash": "aca1b3707b604b6e2ad95fa25465ae22e0b3d5abebb5595d5adbd511a6fec3ee",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 58,
+          "trace_sha256": "726528ae06bbcee475dfbf730b6821ee5f6f88e66d9df0f6339900091ef0c1c6"
+        },
+        {
+          "accepted_commands": 121,
+          "case": [
+            "floodplain-relief",
+            "pathfinder",
+            24301
+          ],
+          "completed": 3,
+          "execution_failures": {
+            "BLOCKED": 1
+          },
+          "failures_with_unit": 1,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 1,
+          "recording_hash": "6def8de0cafbfb98846bbf904026562abe85901fb35568984bcda1d86af610ca",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 64,
+          "trace_sha256": "da1fe6ee24afcecc530f0f371510d597816d7d1bc185fe3105f21577131314ff"
+        },
+        {
+          "accepted_commands": 120,
+          "case": [
+            "floodplain-relief",
+            "pathfinder",
+            24302
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "ff843a19a6830681f7db328661f8ca68d45ceba8a84f3fa25a081591f9fe0e9a",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 63,
+          "trace_sha256": "a2be41188967be6627512dad50b936181b6c2329a7787e58d117dd51666c4dba"
+        },
+        {
+          "accepted_commands": 121,
+          "case": [
+            "floodplain-relief",
+            "pathfinder",
+            24303
+          ],
+          "completed": 3,
+          "execution_failures": {
+            "BLOCKED": 1
+          },
+          "failures_with_unit": 1,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 1,
+          "recording_hash": "e15a4fe2a3e778a817fe40dd058f3449d526e76fcc664cb456dc38ee602c16b6",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 62,
+          "trace_sha256": "5034d01c33073671b95d1dd1c081c2994aa098a756bee807b63c041de387cd26"
+        },
+        {
+          "accepted_commands": 125,
+          "case": [
+            "floodplain-relief",
+            "quartermaster",
+            24301
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "aaffc6bc58898bdf781cca8cb6cdcbaac0ee8daadf6ce2c5e6b9cef97368f301",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 47,
+          "trace_sha256": "072fcac477875043702ba647a555600cdac842781bf268318d13964804c2ef25"
+        },
+        {
+          "accepted_commands": 108,
+          "case": [
+            "floodplain-relief",
+            "quartermaster",
+            24302
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "5999c4353a6879bf7836be4daad746922963981e754d7cbc24ff2610a3967666",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 40,
+          "trace_sha256": "44affbb4a0cb676980062ac25f58da4e1d81877d2bffba8e34aebbd424ca1a16"
+        },
+        {
+          "accepted_commands": 114,
+          "case": [
+            "floodplain-relief",
+            "quartermaster",
+            24303
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "725816b8f8da1dcc08602975a1fbc42e08f4c20f92374e88486784c1e4f37a86",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 42,
+          "trace_sha256": "e3e09924969d8a76b3c8aa0ebd4a32fe0dfdd2b0bfb8104982f25abfee4ed52f"
+        },
+        {
+          "accepted_commands": 137,
+          "case": [
+            "island-expedition",
+            "steward",
+            24301
+          ],
+          "completed": 4,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 4,
+          "progress_after_failures": 0,
+          "recording_hash": "524eae657e6c0c43894933d0cfea57d4bbc06e85a07b193e5f55e2838791d2f8",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 49,
+          "trace_sha256": "6b8bf12f86da574ab52dd71a855b330cda5783ea9c6da3d2dbe69d7df0ef90b0"
+        },
+        {
+          "accepted_commands": 147,
+          "case": [
+            "island-expedition",
+            "steward",
+            24302
+          ],
+          "completed": 4,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 4,
+          "progress_after_failures": 0,
+          "recording_hash": "411df330c0841c66d04fa95b71baff7a3436e746d4c6c1f25a9d6c1231a15bc4",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 49,
+          "trace_sha256": "73b53682334be22ef63710de1e6d5c8e9e6bef8c64f1beefb76c239949aacde4"
+        },
+        {
+          "accepted_commands": 117,
+          "case": [
+            "island-expedition",
+            "steward",
+            24303
+          ],
+          "completed": 4,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 4,
+          "progress_after_failures": 0,
+          "recording_hash": "513f10d0f45279e0a0cb4535cf5d900189592d223ac61358d977dade8f6bb4f7",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 39,
+          "trace_sha256": "1e6b771dc0d881e07f4f5de0a468890e478bbcbd8f285b99c3376a0408b97ef7"
+        },
+        {
+          "accepted_commands": 158,
+          "case": [
+            "island-expedition",
+            "pathfinder",
+            24301
+          ],
+          "completed": 4,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 4,
+          "progress_after_failures": 0,
+          "recording_hash": "432f6a649ed4bf84ac78a26ae796fb5c519392165e9a0920c87cb98a75a19614",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 68,
+          "trace_sha256": "2f71075b8f2b5c10c48e6428d6d541fdd8a3a171281bfdd3a8671196ee49ea85"
+        },
+        {
+          "accepted_commands": 154,
+          "case": [
+            "island-expedition",
+            "pathfinder",
+            24302
+          ],
+          "completed": 4,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 4,
+          "progress_after_failures": 0,
+          "recording_hash": "fa77a610194efc7fab46a5a2d24c37ec2708c66b6e1172e4d86c6d385b718784",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 64,
+          "trace_sha256": "77f24f22f88049de128712d49a71d31dee259f93914d34af15675b043e139c4d"
+        },
+        {
+          "accepted_commands": 150,
+          "case": [
+            "island-expedition",
+            "pathfinder",
+            24303
+          ],
+          "completed": 4,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 4,
+          "progress_after_failures": 0,
+          "recording_hash": "b3806ae846431e2de5b08e25fbcb810bd3dce9817795518f373e477e4056285b",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 64,
+          "trace_sha256": "1d6c2d052533404282b1cbfe52a5ea54c939d96d2edb407d30c4d5a239f4f3e4"
+        },
+        {
+          "accepted_commands": 149,
+          "case": [
+            "island-expedition",
+            "quartermaster",
+            24301
+          ],
+          "completed": 4,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 4,
+          "progress_after_failures": 0,
+          "recording_hash": "0d58fca6211f71af0850501c30df93dd4b7ee015908e5a38bba03a1c949edd9d",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 59,
+          "trace_sha256": "a2f31a899b6a697b6b4e41821f2d0cc34dba77dac4d18ae3b370b795d348af88"
+        },
+        {
+          "accepted_commands": 145,
+          "case": [
+            "island-expedition",
+            "quartermaster",
+            24302
+          ],
+          "completed": 4,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 4,
+          "progress_after_failures": 0,
+          "recording_hash": "b028865a82e674f4e5d303856d981c0858bea51dd7ec6e9406abf228ba302e9b",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 53,
+          "trace_sha256": "9edbb4573664a21d16936d9d1faee43ce1b18710638b3935b9f2011486574936"
+        },
+        {
+          "accepted_commands": 119,
+          "case": [
+            "island-expedition",
+            "quartermaster",
+            24303
+          ],
+          "completed": 4,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 4,
+          "progress_after_failures": 0,
+          "recording_hash": "f7f27fc653f74639735c4f5b2aa75a3cc727f02015fd78e0c74bcba90f8772e7",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 45,
+          "trace_sha256": "f3eed7a32314dfeead3dd061e58a34724182e1698915cb0759274f4ef88847ac"
+        },
+        {
+          "accepted_commands": 188,
+          "case": [
+            "winter-relay",
+            "steward",
+            24301
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "c2204468a3703decf87f1e01b73dee614fb8dc12045b8dde363a46b3e4b38250",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 66,
+          "trace_sha256": "1aacf3b83cddfb0bad020260dbbcc49f8b155397a51d7a4e0cd14917410b7b9c"
+        },
+        {
+          "accepted_commands": 188,
+          "case": [
+            "winter-relay",
+            "steward",
+            24302
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "19dc9cb6d60fe4d53bc256aae677edff61bdb18960873d3087ed533eec4e4b00",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 66,
+          "trace_sha256": "3f69431d45659243db1e637486ce34c8a18a0161b4fd2947f102a62b48c46923"
+        },
+        {
+          "accepted_commands": 195,
+          "case": [
+            "winter-relay",
+            "steward",
+            24303
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "a389a0cf568702a8e8263dd1587824479be6f4ee0ffd3eabd66fc3c166c63165",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 72,
+          "trace_sha256": "4c8622caef8f1d8dc703dc9db3a6a1f1d18bdb2c2dca7461a1156fc77e9c0526"
+        },
+        {
+          "accepted_commands": 151,
+          "case": [
+            "winter-relay",
+            "pathfinder",
+            24301
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "dccaf4782c82e7644a7106c571d23575c10ed1d61bf4f767748fdd35f0819b27",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 56,
+          "trace_sha256": "16ceaa3966edf3cf9c3253a6962cc0084aaf80e4b1c2cf08944651f482f87800"
+        },
+        {
+          "accepted_commands": 151,
+          "case": [
+            "winter-relay",
+            "pathfinder",
+            24302
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "1a8941afadbc077720c522d3bbb612aa675e8a472e50e1055e5facff08498f9d",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 56,
+          "trace_sha256": "0946d775efecc36682395fa446124981d5cbb2e2a4168ba9b7eca0148883afa1"
+        },
+        {
+          "accepted_commands": 155,
+          "case": [
+            "winter-relay",
+            "pathfinder",
+            24303
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "398f3c60b9fb8eed12d38500aef788092335580e1546b5ae3350885f793418fb",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 61,
+          "trace_sha256": "6c8ab91f040ec07d5298cc7307357fcefafdadf7a9eae07da29c066cbeb2bf58"
+        },
+        {
+          "accepted_commands": 169,
+          "case": [
+            "winter-relay",
+            "quartermaster",
+            24301
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "96b671f8418d17a6a5a30e48d6a4ccb91b63f5862d6dc7b58955f9d6f74bbaa5",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 62,
+          "trace_sha256": "afbfc5da169e541ca86f1dce79d72588568e3e3b6f0423ca41de1a74897bb3b4"
+        },
+        {
+          "accepted_commands": 169,
+          "case": [
+            "winter-relay",
+            "quartermaster",
+            24302
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "4fa29a96a73834a73733a9b83a3c67cbb4eca9b08c07576b367b01b2b6786acb",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 63,
+          "trace_sha256": "3be3806f1225e46208a65bd11ad778ab0f4f2105e50897bf83ced2e1b78deae4"
+        },
+        {
+          "accepted_commands": 168,
+          "case": [
+            "winter-relay",
+            "quartermaster",
+            24303
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "a9b0c9ed278e12a77ebf085de186df0a8e9be882ca05b22357088a5698646cea",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 59,
+          "trace_sha256": "8525cdfcf9eac2d40d09997f3a6b42328922b3c2a8b0e8419e83a3bec539e563"
+        },
+        {
+          "accepted_commands": 135,
+          "case": [
+            "ashfall-salvage",
+            "steward",
+            24301
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "9396c9c3031442ed474404be0806060d705ee931d948e7313ef028058f6b0061",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 51,
+          "trace_sha256": "d64b20159a6783c61cbcb4edc6b1b1b9193ce343889692d0e0d0c26674f1d206"
+        },
+        {
+          "accepted_commands": 103,
+          "case": [
+            "ashfall-salvage",
+            "steward",
+            24302
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "68866033fe9601fcf43a9798ff6f381847b84bbaaf3547260904d25cf0f421b0",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 45,
+          "trace_sha256": "dfa96bd1c8afa9efc164fd137bdecda9d0905a15e3d95e7f296b0602f32a4585"
+        },
+        {
+          "accepted_commands": 127,
+          "case": [
+            "ashfall-salvage",
+            "steward",
+            24303
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "378c337bea2138b8160e847a31a0d062661c0b164f299ec974b0533b306aee8a",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 49,
+          "trace_sha256": "c2e57180fef6b9bf36b480597c8fc35a557d915fb6da56f9629f9568101bc802"
+        },
+        {
+          "accepted_commands": 120,
+          "case": [
+            "ashfall-salvage",
+            "pathfinder",
+            24301
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "1a277598136f87e28fdf757045a0e024f840661518b487397c732f792ba7b6b9",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 46,
+          "trace_sha256": "47afbebcdfad4b5e27d2ea69bee05e4964636f1234602812ec9563dc7773619a"
+        },
+        {
+          "accepted_commands": 151,
+          "case": [
+            "ashfall-salvage",
+            "pathfinder",
+            24302
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "c00adf5280fdfe79f0d3c76c36d23d2b6612c3ea142ed7f8d8c4f0f40731c88e",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 63,
+          "trace_sha256": "306d07de444ec8ce19268b1b19e2dc648ba7c502086071cbe75c71562376a83e"
+        },
+        {
+          "accepted_commands": 122,
+          "case": [
+            "ashfall-salvage",
+            "pathfinder",
+            24303
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "2a4e80e5c8964e57210c8c54a36874620624753b75fd63a0030f964bf4198c5a",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 48,
+          "trace_sha256": "f7107d9a87b63e44c9d31bae5bae6696c54f5ff4abe252e2c0e1b27cdd87efa2"
+        },
+        {
+          "accepted_commands": 105,
+          "case": [
+            "ashfall-salvage",
+            "quartermaster",
+            24301
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "cf56e3e677da9e674870769933d5088bc51213a69004d1319e9443786fc362e9",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 37,
+          "trace_sha256": "35f19eaef7ae3543e45e6358fd12d8656215bf10b7e23632103b0bb87fb293d9"
+        },
+        {
+          "accepted_commands": 132,
+          "case": [
+            "ashfall-salvage",
+            "quartermaster",
+            24302
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "dde63394957ef69201424b47d169b0d5eec58d2b8edeb246600e4029837e4fff",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 56,
+          "trace_sha256": "d8cd8c6e4193d45f8e4050b10d11f7344f42101bdd776d21353f1ee30c2346d6"
+        },
+        {
+          "accepted_commands": 110,
+          "case": [
+            "ashfall-salvage",
+            "quartermaster",
+            24303
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "f7fcf149253e8804e1114320c0ac539ea6bf1fbfc79daebc1a43d173736b976b",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 43,
+          "trace_sha256": "8c38f35e2ac551dbf3f43d16d480040f7496075474887fdc235ed728ec6ce538"
+        }
+      ],
+      "cases_executed": 36,
+      "exact_git_payloads_verified": true,
+      "execution_failures": {
+        "BLOCKED": 4
+      },
+      "package_files": 24,
+      "package_payload_inventory_sha256": "52450333a9d06cdda5734e347b362db87cdf774151ced2f9fea57e2ee5559105",
+      "package_sha256": "f43de7c1c75a82efec1c14b3f46e118b16fe64bd63e2f8e0e40289fe7bb4b3fc",
+      "rejections": {},
+      "report_sha256": "904577b4d707eb117fd19055bdcd6bb18263931d9b76fb3fc15248da31f6bc26",
+      "source_sha256": "108b20b2bc3865e72d0909a54ccf0e09f947109080b322dfe2462a8a9f1d61ad",
+      "successful_cases": 36,
+      "terminations": {
+        "success": 36
+      }
+    },
+    {
+      "accepted_commands": 5016,
+      "all_ledgers_balanced": true,
+      "artifact": "final-windows.zip",
+      "artifact_sha256": "bf892d8be1af2333f98c08357a4e614039d96181008006fa9f8dd999915166aa",
+      "cases": [
+        {
+          "accepted_commands": 132,
+          "case": [
+            "floodplain-relief",
+            "steward",
+            24301
+          ],
+          "completed": 3,
+          "execution_failures": {
+            "BLOCKED": 1
+          },
+          "failures_with_unit": 1,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 1,
+          "recording_hash": "3e423fafc3b8b5ef6090d018b965b230d11914a74dd18cfda79b1b1ca19e91e5",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 60,
+          "trace_sha256": "a2fe855b1b96468c562e4b38ead9d3df8700b525f7599dac8a5b153788f17da0"
+        },
+        {
+          "accepted_commands": 129,
+          "case": [
+            "floodplain-relief",
+            "steward",
+            24302
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "1f4257e03ef7d2f6d867e1f5fac45efeadca5c98e2058c9c9a02336383d5a9c4",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 58,
+          "trace_sha256": "bf65eeee8ac0c855627c59dd1555b83acae0292cd75d8b90aca33aad1c08d941"
+        },
+        {
+          "accepted_commands": 131,
+          "case": [
+            "floodplain-relief",
+            "steward",
+            24303
+          ],
+          "completed": 3,
+          "execution_failures": {
+            "BLOCKED": 1
+          },
+          "failures_with_unit": 1,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 1,
+          "recording_hash": "aca1b3707b604b6e2ad95fa25465ae22e0b3d5abebb5595d5adbd511a6fec3ee",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 58,
+          "trace_sha256": "726528ae06bbcee475dfbf730b6821ee5f6f88e66d9df0f6339900091ef0c1c6"
+        },
+        {
+          "accepted_commands": 121,
+          "case": [
+            "floodplain-relief",
+            "pathfinder",
+            24301
+          ],
+          "completed": 3,
+          "execution_failures": {
+            "BLOCKED": 1
+          },
+          "failures_with_unit": 1,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 1,
+          "recording_hash": "6def8de0cafbfb98846bbf904026562abe85901fb35568984bcda1d86af610ca",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 64,
+          "trace_sha256": "da1fe6ee24afcecc530f0f371510d597816d7d1bc185fe3105f21577131314ff"
+        },
+        {
+          "accepted_commands": 120,
+          "case": [
+            "floodplain-relief",
+            "pathfinder",
+            24302
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "ff843a19a6830681f7db328661f8ca68d45ceba8a84f3fa25a081591f9fe0e9a",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 63,
+          "trace_sha256": "a2be41188967be6627512dad50b936181b6c2329a7787e58d117dd51666c4dba"
+        },
+        {
+          "accepted_commands": 121,
+          "case": [
+            "floodplain-relief",
+            "pathfinder",
+            24303
+          ],
+          "completed": 3,
+          "execution_failures": {
+            "BLOCKED": 1
+          },
+          "failures_with_unit": 1,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 1,
+          "recording_hash": "e15a4fe2a3e778a817fe40dd058f3449d526e76fcc664cb456dc38ee602c16b6",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 62,
+          "trace_sha256": "5034d01c33073671b95d1dd1c081c2994aa098a756bee807b63c041de387cd26"
+        },
+        {
+          "accepted_commands": 125,
+          "case": [
+            "floodplain-relief",
+            "quartermaster",
+            24301
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "aaffc6bc58898bdf781cca8cb6cdcbaac0ee8daadf6ce2c5e6b9cef97368f301",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 47,
+          "trace_sha256": "072fcac477875043702ba647a555600cdac842781bf268318d13964804c2ef25"
+        },
+        {
+          "accepted_commands": 108,
+          "case": [
+            "floodplain-relief",
+            "quartermaster",
+            24302
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "5999c4353a6879bf7836be4daad746922963981e754d7cbc24ff2610a3967666",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 40,
+          "trace_sha256": "44affbb4a0cb676980062ac25f58da4e1d81877d2bffba8e34aebbd424ca1a16"
+        },
+        {
+          "accepted_commands": 114,
+          "case": [
+            "floodplain-relief",
+            "quartermaster",
+            24303
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "725816b8f8da1dcc08602975a1fbc42e08f4c20f92374e88486784c1e4f37a86",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 42,
+          "trace_sha256": "e3e09924969d8a76b3c8aa0ebd4a32fe0dfdd2b0bfb8104982f25abfee4ed52f"
+        },
+        {
+          "accepted_commands": 137,
+          "case": [
+            "island-expedition",
+            "steward",
+            24301
+          ],
+          "completed": 4,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 4,
+          "progress_after_failures": 0,
+          "recording_hash": "524eae657e6c0c43894933d0cfea57d4bbc06e85a07b193e5f55e2838791d2f8",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 49,
+          "trace_sha256": "6b8bf12f86da574ab52dd71a855b330cda5783ea9c6da3d2dbe69d7df0ef90b0"
+        },
+        {
+          "accepted_commands": 147,
+          "case": [
+            "island-expedition",
+            "steward",
+            24302
+          ],
+          "completed": 4,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 4,
+          "progress_after_failures": 0,
+          "recording_hash": "411df330c0841c66d04fa95b71baff7a3436e746d4c6c1f25a9d6c1231a15bc4",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 49,
+          "trace_sha256": "73b53682334be22ef63710de1e6d5c8e9e6bef8c64f1beefb76c239949aacde4"
+        },
+        {
+          "accepted_commands": 117,
+          "case": [
+            "island-expedition",
+            "steward",
+            24303
+          ],
+          "completed": 4,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 4,
+          "progress_after_failures": 0,
+          "recording_hash": "513f10d0f45279e0a0cb4535cf5d900189592d223ac61358d977dade8f6bb4f7",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 39,
+          "trace_sha256": "1e6b771dc0d881e07f4f5de0a468890e478bbcbd8f285b99c3376a0408b97ef7"
+        },
+        {
+          "accepted_commands": 158,
+          "case": [
+            "island-expedition",
+            "pathfinder",
+            24301
+          ],
+          "completed": 4,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 4,
+          "progress_after_failures": 0,
+          "recording_hash": "432f6a649ed4bf84ac78a26ae796fb5c519392165e9a0920c87cb98a75a19614",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 68,
+          "trace_sha256": "2f71075b8f2b5c10c48e6428d6d541fdd8a3a171281bfdd3a8671196ee49ea85"
+        },
+        {
+          "accepted_commands": 154,
+          "case": [
+            "island-expedition",
+            "pathfinder",
+            24302
+          ],
+          "completed": 4,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 4,
+          "progress_after_failures": 0,
+          "recording_hash": "fa77a610194efc7fab46a5a2d24c37ec2708c66b6e1172e4d86c6d385b718784",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 64,
+          "trace_sha256": "77f24f22f88049de128712d49a71d31dee259f93914d34af15675b043e139c4d"
+        },
+        {
+          "accepted_commands": 150,
+          "case": [
+            "island-expedition",
+            "pathfinder",
+            24303
+          ],
+          "completed": 4,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 4,
+          "progress_after_failures": 0,
+          "recording_hash": "b3806ae846431e2de5b08e25fbcb810bd3dce9817795518f373e477e4056285b",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 64,
+          "trace_sha256": "1d6c2d052533404282b1cbfe52a5ea54c939d96d2edb407d30c4d5a239f4f3e4"
+        },
+        {
+          "accepted_commands": 149,
+          "case": [
+            "island-expedition",
+            "quartermaster",
+            24301
+          ],
+          "completed": 4,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 4,
+          "progress_after_failures": 0,
+          "recording_hash": "0d58fca6211f71af0850501c30df93dd4b7ee015908e5a38bba03a1c949edd9d",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 59,
+          "trace_sha256": "a2f31a899b6a697b6b4e41821f2d0cc34dba77dac4d18ae3b370b795d348af88"
+        },
+        {
+          "accepted_commands": 145,
+          "case": [
+            "island-expedition",
+            "quartermaster",
+            24302
+          ],
+          "completed": 4,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 4,
+          "progress_after_failures": 0,
+          "recording_hash": "b028865a82e674f4e5d303856d981c0858bea51dd7ec6e9406abf228ba302e9b",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 53,
+          "trace_sha256": "9edbb4573664a21d16936d9d1faee43ce1b18710638b3935b9f2011486574936"
+        },
+        {
+          "accepted_commands": 119,
+          "case": [
+            "island-expedition",
+            "quartermaster",
+            24303
+          ],
+          "completed": 4,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 4,
+          "progress_after_failures": 0,
+          "recording_hash": "f7f27fc653f74639735c4f5b2aa75a3cc727f02015fd78e0c74bcba90f8772e7",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 45,
+          "trace_sha256": "f3eed7a32314dfeead3dd061e58a34724182e1698915cb0759274f4ef88847ac"
+        },
+        {
+          "accepted_commands": 188,
+          "case": [
+            "winter-relay",
+            "steward",
+            24301
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "c2204468a3703decf87f1e01b73dee614fb8dc12045b8dde363a46b3e4b38250",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 66,
+          "trace_sha256": "1aacf3b83cddfb0bad020260dbbcc49f8b155397a51d7a4e0cd14917410b7b9c"
+        },
+        {
+          "accepted_commands": 188,
+          "case": [
+            "winter-relay",
+            "steward",
+            24302
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "19dc9cb6d60fe4d53bc256aae677edff61bdb18960873d3087ed533eec4e4b00",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 66,
+          "trace_sha256": "3f69431d45659243db1e637486ce34c8a18a0161b4fd2947f102a62b48c46923"
+        },
+        {
+          "accepted_commands": 195,
+          "case": [
+            "winter-relay",
+            "steward",
+            24303
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "a389a0cf568702a8e8263dd1587824479be6f4ee0ffd3eabd66fc3c166c63165",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 72,
+          "trace_sha256": "4c8622caef8f1d8dc703dc9db3a6a1f1d18bdb2c2dca7461a1156fc77e9c0526"
+        },
+        {
+          "accepted_commands": 151,
+          "case": [
+            "winter-relay",
+            "pathfinder",
+            24301
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "dccaf4782c82e7644a7106c571d23575c10ed1d61bf4f767748fdd35f0819b27",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 56,
+          "trace_sha256": "16ceaa3966edf3cf9c3253a6962cc0084aaf80e4b1c2cf08944651f482f87800"
+        },
+        {
+          "accepted_commands": 151,
+          "case": [
+            "winter-relay",
+            "pathfinder",
+            24302
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "1a8941afadbc077720c522d3bbb612aa675e8a472e50e1055e5facff08498f9d",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 56,
+          "trace_sha256": "0946d775efecc36682395fa446124981d5cbb2e2a4168ba9b7eca0148883afa1"
+        },
+        {
+          "accepted_commands": 155,
+          "case": [
+            "winter-relay",
+            "pathfinder",
+            24303
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "398f3c60b9fb8eed12d38500aef788092335580e1546b5ae3350885f793418fb",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 61,
+          "trace_sha256": "6c8ab91f040ec07d5298cc7307357fcefafdadf7a9eae07da29c066cbeb2bf58"
+        },
+        {
+          "accepted_commands": 169,
+          "case": [
+            "winter-relay",
+            "quartermaster",
+            24301
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "96b671f8418d17a6a5a30e48d6a4ccb91b63f5862d6dc7b58955f9d6f74bbaa5",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 62,
+          "trace_sha256": "afbfc5da169e541ca86f1dce79d72588568e3e3b6f0423ca41de1a74897bb3b4"
+        },
+        {
+          "accepted_commands": 169,
+          "case": [
+            "winter-relay",
+            "quartermaster",
+            24302
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "4fa29a96a73834a73733a9b83a3c67cbb4eca9b08c07576b367b01b2b6786acb",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 63,
+          "trace_sha256": "3be3806f1225e46208a65bd11ad778ab0f4f2105e50897bf83ced2e1b78deae4"
+        },
+        {
+          "accepted_commands": 168,
+          "case": [
+            "winter-relay",
+            "quartermaster",
+            24303
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "a9b0c9ed278e12a77ebf085de186df0a8e9be882ca05b22357088a5698646cea",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 59,
+          "trace_sha256": "8525cdfcf9eac2d40d09997f3a6b42328922b3c2a8b0e8419e83a3bec539e563"
+        },
+        {
+          "accepted_commands": 135,
+          "case": [
+            "ashfall-salvage",
+            "steward",
+            24301
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "9396c9c3031442ed474404be0806060d705ee931d948e7313ef028058f6b0061",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 51,
+          "trace_sha256": "d64b20159a6783c61cbcb4edc6b1b1b9193ce343889692d0e0d0c26674f1d206"
+        },
+        {
+          "accepted_commands": 103,
+          "case": [
+            "ashfall-salvage",
+            "steward",
+            24302
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "68866033fe9601fcf43a9798ff6f381847b84bbaaf3547260904d25cf0f421b0",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 45,
+          "trace_sha256": "dfa96bd1c8afa9efc164fd137bdecda9d0905a15e3d95e7f296b0602f32a4585"
+        },
+        {
+          "accepted_commands": 127,
+          "case": [
+            "ashfall-salvage",
+            "steward",
+            24303
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "378c337bea2138b8160e847a31a0d062661c0b164f299ec974b0533b306aee8a",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 49,
+          "trace_sha256": "c2e57180fef6b9bf36b480597c8fc35a557d915fb6da56f9629f9568101bc802"
+        },
+        {
+          "accepted_commands": 120,
+          "case": [
+            "ashfall-salvage",
+            "pathfinder",
+            24301
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "1a277598136f87e28fdf757045a0e024f840661518b487397c732f792ba7b6b9",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 46,
+          "trace_sha256": "47afbebcdfad4b5e27d2ea69bee05e4964636f1234602812ec9563dc7773619a"
+        },
+        {
+          "accepted_commands": 151,
+          "case": [
+            "ashfall-salvage",
+            "pathfinder",
+            24302
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "c00adf5280fdfe79f0d3c76c36d23d2b6612c3ea142ed7f8d8c4f0f40731c88e",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 63,
+          "trace_sha256": "306d07de444ec8ce19268b1b19e2dc648ba7c502086071cbe75c71562376a83e"
+        },
+        {
+          "accepted_commands": 122,
+          "case": [
+            "ashfall-salvage",
+            "pathfinder",
+            24303
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "2a4e80e5c8964e57210c8c54a36874620624753b75fd63a0030f964bf4198c5a",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 48,
+          "trace_sha256": "f7107d9a87b63e44c9d31bae5bae6696c54f5ff4abe252e2c0e1b27cdd87efa2"
+        },
+        {
+          "accepted_commands": 105,
+          "case": [
+            "ashfall-salvage",
+            "quartermaster",
+            24301
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "cf56e3e677da9e674870769933d5088bc51213a69004d1319e9443786fc362e9",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 37,
+          "trace_sha256": "35f19eaef7ae3543e45e6358fd12d8656215bf10b7e23632103b0bb87fb293d9"
+        },
+        {
+          "accepted_commands": 132,
+          "case": [
+            "ashfall-salvage",
+            "quartermaster",
+            24302
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "dde63394957ef69201424b47d169b0d5eec58d2b8edeb246600e4029837e4fff",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 56,
+          "trace_sha256": "d8cd8c6e4193d45f8e4050b10d11f7344f42101bdd776d21353f1ee30c2346d6"
+        },
+        {
+          "accepted_commands": 110,
+          "case": [
+            "ashfall-salvage",
+            "quartermaster",
+            24303
+          ],
+          "completed": 3,
+          "execution_failures": {},
+          "failures_with_unit": 0,
+          "ledger_balanced": true,
+          "objectives": 3,
+          "progress_after_failures": 0,
+          "recording_hash": "f7fcf149253e8804e1114320c0ac539ea6bf1fbfc79daebc1a43d173736b976b",
+          "rejections": {},
+          "termination": "success",
+          "ticks": 43,
+          "trace_sha256": "8c38f35e2ac551dbf3f43d16d480040f7496075474887fdc235ed728ec6ce538"
+        }
+      ],
+      "cases_executed": 36,
+      "exact_git_payloads_verified": true,
+      "execution_failures": {
+        "BLOCKED": 4
+      },
+      "package_files": 24,
+      "package_payload_inventory_sha256": "52450333a9d06cdda5734e347b362db87cdf774151ced2f9fea57e2ee5559105",
+      "package_sha256": "f43de7c1c75a82efec1c14b3f46e118b16fe64bd63e2f8e0e40289fe7bb4b3fc",
+      "rejections": {},
+      "report_sha256": "904577b4d707eb117fd19055bdcd6bb18263931d9b76fb3fc15248da31f6bc26",
+      "source_sha256": "108b20b2bc3865e72d0909a54ccf0e09f947109080b322dfe2462a8a9f1d61ad",
+      "successful_cases": 36,
+      "terminations": {
+        "success": 36
+      }
+    }
+  ],
+  "code_revision": "f5ca94a99dc4424953b78e374d2861c9feb71694",
+  "cross_platform_payload_and_replay_identity": true,
+  "cross_platform_zip_byte_identity": true,
+  "limits": "Static hashes/accounting inspected; causal replay execution is the recorded CI verification.",
+  "model_executed": false,
+  "passed": true,
+  "schema": "ttt.worldlab.independent_static_readback",
+  "simulation_rerun": false,
+  "tree": "a99552a984f03d3857904377bb52d33089d007e1",
+  "version": 1
+}

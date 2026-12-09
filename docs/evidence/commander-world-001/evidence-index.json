@@ -1,0 +1,176 @@
+{
+  "admission_eligible": false,
+  "artifacts": [
+    {
+      "bytes": 1500879,
+      "expires_at": "2027-01-08T00:10:30Z",
+      "id": 16232790711,
+      "name": "worldlab-windows-latest-f5ca94a99dc4424953b78e374d2861c9feb71694",
+      "sha256": "bf892d8be1af2333f98c08357a4e614039d96181008006fa9f8dd999915166aa",
+      "url": "https://github.com/techrote/Techrotic-Training-Triumvirate/actions/runs/48192904314/artifacts/16232790711"
+    },
+    {
+      "bytes": 2514692,
+      "expires_at": "2027-01-08T00:09:42Z",
+      "id": 16232442709,
+      "name": "worldlab-browser-f5ca94a99dc4424953b78e374d2861c9feb71694",
+      "sha256": "1ce78d1db37c7114bd0c9d2959e00b2108b2f41aa145dcf101812366e51f5a48",
+      "url": "https://github.com/techrote/Techrotic-Training-Triumvirate/actions/runs/48192904314/artifacts/16232442709"
+    },
+    {
+      "bytes": 1500879,
+      "expires_at": "2027-01-08T00:11:41Z",
+      "id": 16231124554,
+      "name": "worldlab-ubuntu-latest-f5ca94a99dc4424953b78e374d2861c9feb71694",
+      "sha256": "17d45a8595c5df5e9344a10da618f7aa3206ef2ac243c6f93ff8efc7b33dcbcc",
+      "url": "https://github.com/techrote/Techrotic-Training-Triumvirate/actions/runs/48192904314/artifacts/16231124554"
+    }
+  ],
+  "base_commit": "cc8b3447f35472ecf9a8a0027bbcb5b4d82d2257",
+  "ci_runs": [
+    {
+      "conclusion": "success",
+      "id": 48192904310,
+      "jobs": [
+        {
+          "id": 147925052407,
+          "name": "tests / py3.12",
+          "passed": 540,
+          "skipped": 3
+        },
+        {
+          "id": 147925052375,
+          "name": "tests / py3.13",
+          "passed": 540,
+          "skipped": 3
+        },
+        {
+          "id": 147925051893,
+          "mypy_files": 91,
+          "name": "static quality",
+          "ruff_format_files": 149,
+          "ruff_lint": true
+        }
+      ],
+      "name": "Base CI",
+      "url": "https://github.com/techrote/Techrotic-Training-Triumvirate/actions/runs/48192904310"
+    },
+    {
+      "conclusion": "success",
+      "id": 48192904314,
+      "jobs": [
+        {
+          "id": 147925054331,
+          "matrix_cases": 36,
+          "name": "worldlab / ubuntu-latest / py3.12",
+          "passed": 246
+        },
+        {
+          "id": 147925054326,
+          "matrix_cases": 36,
+          "name": "worldlab / windows-latest / py3.13",
+          "passed": 246
+        },
+        {
+          "browser_errors": 0,
+          "checks": 16,
+          "id": 147925054030,
+          "name": "worldlab / real browser"
+        }
+      ],
+      "name": "Commander World Laboratory",
+      "url": "https://github.com/techrote/Techrotic-Training-Triumvirate/actions/runs/48192904314"
+    },
+    {
+      "conclusion": "skipped",
+      "id": 48192904309,
+      "name": "Explicit model probes"
+    }
+  ],
+  "disposition": "EXPERIMENTAL-DRAFT-HOLD",
+  "files": [
+    {
+      "bytes": 14125,
+      "path": "README.md",
+      "sha256": "2fdb118d429dcd094c202b3e41fb4775c0965086eb74d65d73aa82586e33ec20"
+    },
+    {
+      "bytes": 7322,
+      "path": "browser-f5ca94a.json",
+      "sha256": "f9276efd46144d2a82571ae71eb8c6bac94159873a6305cbfc6497081ddb2918"
+    },
+    {
+      "bytes": 7284,
+      "path": "checkpoint-50b4326-browser-failure.json",
+      "sha256": "19e39732478cc33d182d0d2aa99c0a580f74e106a2a6ee7073a746026ad8b522"
+    },
+    {
+      "bytes": 48712,
+      "path": "checkpoint-50b4326-independent-readback.json",
+      "sha256": "0b69255f40f7c82a095dd5401255cd2a8807721f49ba53fc1fb7d73099e29223"
+    },
+    {
+      "bytes": 48686,
+      "path": "independent-readback-f5ca94a.json",
+      "sha256": "b58030ee1f6a9eca073d11df867beac8b58d8984824aefad9364f652d808255a"
+    },
+    {
+      "bytes": 20441,
+      "path": "inspect_artifacts.py",
+      "sha256": "fe2f2c7e3d0b82aeb18965bf9ab0c932da54ab90a2fe1a920917741270bc561f"
+    },
+    {
+      "bytes": 326345,
+      "path": "observatory-f5ca94a.png",
+      "sha256": "5c75fcc57c0e0f84a8abcc4f7ee20341d0b55db4f376c71cf3cf29fcc7d1c055"
+    },
+    {
+      "bytes": 1307,
+      "path": "preservation-f5ca94a.json",
+      "sha256": "80a10d76957c229fc56d987279886d0615eb66f04a394775990cb49c90fe64dd"
+    },
+    {
+      "bytes": 83507,
+      "path": "qualification-f5ca94a.json",
+      "sha256": "497b1f5aea46edb1477197c5feae4c91fd4935a0fb8c11d2ffdcfe415f260e76"
+    },
+    {
+      "bytes": 14964,
+      "path": "scenarios/ashfall-salvage-24301.json",
+      "sha256": "24fcdf8af9c85c644f7435fd33086bf505c5c18d7ad3f275f01c1a43f685bcf7"
+    },
+    {
+      "bytes": 14457,
+      "path": "scenarios/floodplain-relief-24301.json",
+      "sha256": "0a775c341d35a0217b872045c68ede52a6862f5bd84c69f65a2a9aee2335e349"
+    },
+    {
+      "bytes": 17276,
+      "path": "scenarios/island-expedition-24301.json",
+      "sha256": "881363601bdbd5b188ab286983edc62747a09d2455f36a51d7e9b4c95920992b"
+    },
+    {
+      "bytes": 17439,
+      "path": "scenarios/winter-relay-24301.json",
+      "sha256": "6ca63537a033c86e5448dbfd89b73a4b195d5fe4da8afb1ecb73c8179597d160"
+    },
+    {
+      "bytes": 95925,
+      "path": "worldlab-evaluator-f5ca94a.zip",
+      "sha256": "f43de7c1c75a82efec1c14b3f46e118b16fe64bd63e2f8e0e40289fe7bb4b3fc"
+    }
+  ],
+  "implementation_commit": "f5ca94a99dc4424953b78e374d2861c9feb71694",
+  "implementation_tree": "a99552a984f03d3857904377bb52d33089d007e1",
+  "interpretation": [
+    "36 distinct scripted development conditions repeated on two operating systems.",
+    "Static artifact readback did not rerun simulation; causal replay execution is recorded by CI.",
+    "All four recovery observations are BLOCKED failures in floodplain relief; 32 cases have no denominator.",
+    "Evidence additions after the implementation commit do not modify the packaged payload files."
+  ],
+  "model_executed": false,
+  "schema": "ttt.worldlab.delivery_evidence",
+  "source_sha256": "108b20b2bc3865e72d0909a54ccf0e09f947109080b322dfe2462a8a9f1d61ad",
+  "training_executed": false,
+  "version": 1
+}

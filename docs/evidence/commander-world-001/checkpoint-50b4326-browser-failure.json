@@ -1,0 +1,188 @@
+{
+  "admission_eligible": false,
+  "browser_driver_sha256": "3228c3e7c657a1fca37aada1641b8524abfe80d1697fb768d533bb90edba6201",
+  "browser_errors": [
+    "Failed to execute 'arc' on 'CanvasRenderingContext2D': The radius provided (-0.35) is negative.",
+    "Failed to execute 'arc' on 'CanvasRenderingContext2D': The radius provided (-0.35) is negative.",
+    "Failed to execute 'arc' on 'CanvasRenderingContext2D': The radius provided (-0.35) is negative."
+  ],
+  "browser_version": "151.0.7922.34",
+  "checks": [
+    "actual canvas and scenario/style controls loaded",
+    "reset and scripted step changed actual authority tick",
+    "continuous play and pause",
+    "manual bounded order dispatched through authority",
+    "separate observer and commander presentation",
+    "late observer response and error cannot replace commander projection",
+    "browser-exported trace independently replays",
+    "malformed scenario refused in the actual studio",
+    "manual UI handles a maximum-length unit identity",
+    "valid authored world survives reset; explicit reload restores preset",
+    "replay file imported, independently verified and sought by UI",
+    "loaded replay disables manual authority controls",
+    "island-expedition reset and stepped in browser",
+    "winter-relay reset and stepped in browser",
+    "ashfall-salvage reset and stepped in browser"
+  ],
+  "failure": {
+    "message": "[\"Failed to execute 'arc' on 'CanvasRenderingContext2D': The radius provided (-0.35) is negative.\", \"Failed to execute 'arc' on 'CanvasRenderingContext2D': The radius provided (-0.35) is negative.\", \"Failed to execute 'arc' on 'CanvasRenderingContext2D': The radius provided (-0.35) is negative.\"]",
+    "stage": "other public scenarios",
+    "type": "AssertionError"
+  },
+  "model_executed": false,
+  "passed": false,
+  "replay_verification": {
+    "admission_evidence": false,
+    "execution": "recorded actions replayed by deterministic authority",
+    "final_observation_hash": "534d7fdf4ff7f787a12ff783bd65a6f028a00460df99c3fc0219bf277507a65f",
+    "final_state_hash": "0f401d1a9e4744ead7de5c915f304de76b9496ac09be9058c10ae00a39cd7026",
+    "model_execution": false,
+    "recording_hash": "61b8e2e9b3536df8f87bdb2ddbaf65cc4ab023fa8bb607b581df2b6b448f4843",
+    "rejected_actions": 0,
+    "scenario_hash": "dd1747ba769f053fe0722c51a1fefebd3f427bf42c6af4c1e6c1b6d6b5b1ce2f",
+    "schema": "ttt.worldlab.replay",
+    "schema_version": 1,
+    "source_revision": "50b4326f137ef0e2eb6598026c9c79cad582a437",
+    "steps": 5,
+    "verified": true
+  },
+  "source": {
+    "admission_eligible": false,
+    "base_commit": "cc8b3447f35472ecf9a8a0027bbcb5b4d82d2257",
+    "code_revision": "50b4326f137ef0e2eb6598026c9c79cad582a437",
+    "experiment": "commander-world-renaissance-001",
+    "files": [
+      {
+        "bytes": 74,
+        "path": "__init__.py",
+        "sha256": "941165cee350bed4f092c3ef4770f62a94f7d8dfa4059fa0b221462b5d93604c"
+      },
+      {
+        "bytes": 1682,
+        "path": "schemas/__init__.py",
+        "sha256": "5136b1aeecf3aa013eda64ecdbe6096a0670e9f4549cf86a61492960f285b3f0"
+      },
+      {
+        "bytes": 8073,
+        "path": "schemas/base.py",
+        "sha256": "572468b4fa67a104abf6160e7f9b06bfb0629996f22ced0f5245fbc707d0d080"
+      },
+      {
+        "bytes": 10852,
+        "path": "schemas/fixtures.py",
+        "sha256": "83861e46de408460963a987333b2d66c971653f59bada1bcf6d248ce1415dc6f"
+      },
+      {
+        "bytes": 31876,
+        "path": "schemas/records.py",
+        "sha256": "6911b95928576a3b29cb1fdcca85ca1973b6440178d5fbf4d730f8bbaa0993c7"
+      },
+      {
+        "bytes": 8086,
+        "path": "schemas/schema_export.py",
+        "sha256": "b894dea31d7dd27bdb834369bb9f0595190010210a95d00033bddf30616386cd"
+      },
+      {
+        "bytes": 426,
+        "path": "worldlab/__init__.py",
+        "sha256": "f07787ffd39a3f5277c91c9150953438908f0a636c5b2bb3fdb5fd1b9b3077ab"
+      },
+      {
+        "bytes": 114,
+        "path": "worldlab/__main__.py",
+        "sha256": "9fbe430721a7c24f3afbf781d2859b0e388a35f541ba252ea633fddb56835e20"
+      },
+      {
+        "bytes": 38551,
+        "path": "worldlab/authority.py",
+        "sha256": "05ecf35bd04a07b8a8af590c345a6c3ba5b43adbed3d1eb0dfa8f22eaf2f326d"
+      },
+      {
+        "bytes": 5961,
+        "path": "worldlab/cli.py",
+        "sha256": "19c17fbdf73e673d03bf888b0f080e159e8b9d7bac625e90adef366127d75cc6"
+      },
+      {
+        "bytes": 41796,
+        "path": "worldlab/cognition.py",
+        "sha256": "f3949bf304e44b8f584e19e1ec25c799157742a77d006382eb55c359495513d3"
+      },
+      {
+        "bytes": 19220,
+        "path": "worldlab/model.py",
+        "sha256": "4b494b8fbcbdf1f172394980b19d2ff558bafff6fa898bdbdaf321b2322a36de"
+      },
+      {
+        "bytes": 24152,
+        "path": "worldlab/observatory.py",
+        "sha256": "8c11974b77672efe3631907e27b5480830b2db3a011c2878a6228fe5f19904d2"
+      },
+      {
+        "bytes": 25940,
+        "path": "worldlab/policies.py",
+        "sha256": "cc60a421d133f09fa0827ecf2f3cfbf61b5922a0411e404848d31d48570b5c4e"
+      },
+      {
+        "bytes": 2227,
+        "path": "worldlab/provenance.py",
+        "sha256": "1605fbb1fabbfd4ac7a1ed46162d507deab807ac5f1f83427cf303d4c122b414"
+      },
+      {
+        "bytes": 8565,
+        "path": "worldlab/qualification.py",
+        "sha256": "0e660cf201a293b7cff61ef776b79d13dddfb34e943aa0f3a62801197041f3db"
+      },
+      {
+        "bytes": 18774,
+        "path": "worldlab/replay.py",
+        "sha256": "36e6a334269d08337410f0478f2d7f7652cd9206e1f14ecc4bd0ea75e339e08e"
+      },
+      {
+        "bytes": 13554,
+        "path": "worldlab/scenarios.py",
+        "sha256": "dbde2b6a37150bca7015d33f11193253700c1ac52b5c44157d77f71f3cfda02a"
+      },
+      {
+        "bytes": 18829,
+        "path": "worldlab/web/app.css",
+        "sha256": "366874e2e432cac258c498adb2e57469a90504061761b81c4ee9edbefa9e1471"
+      },
+      {
+        "bytes": 46219,
+        "path": "worldlab/web/app.js",
+        "sha256": "2eec4d6c369266ace2641d614886677f187d5656d0c23b388889cfff7a7a34df"
+      },
+      {
+        "bytes": 17360,
+        "path": "worldlab/web/index.html",
+        "sha256": "b72d6d7f6c695cb932900f2644e6c451716afa53fe01bcf627c0bdbcd5655f29"
+      }
+    ],
+    "model_executed": false,
+    "revision_binding": "caller-supplied; compare measured source inventory",
+    "schema": "ttt.worldlab.source_identity",
+    "source_sha256": "60296df8049856c5a6968be4c12724197d54a3b8ace7900a43927d59844011f5",
+    "version": 1
+  },
+  "source_unchanged": null,
+  "view_races": [
+    {
+      "canvas_sha256_after": "7e1fd68e646b26f2649c675c3ed346968c51dc16d989235090f7accb6ba8c0a2",
+      "canvas_sha256_before": "7e1fd68e646b26f2649c675c3ed346968c51dc16d989235090f7accb6ba8c0a2",
+      "commander_cells": 35,
+      "injected_status": null,
+      "passed": true,
+      "withheld_observer_cells": 80,
+      "world_tick": 5
+    },
+    {
+      "canvas_sha256_after": "7e1fd68e646b26f2649c675c3ed346968c51dc16d989235090f7accb6ba8c0a2",
+      "canvas_sha256_before": "7e1fd68e646b26f2649c675c3ed346968c51dc16d989235090f7accb6ba8c0a2",
+      "commander_cells": 35,
+      "injected_status": 503,
+      "passed": true,
+      "withheld_observer_cells": 80,
+      "world_tick": 5
+    }
+  ]
+}

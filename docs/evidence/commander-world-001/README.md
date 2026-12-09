@@ -3,6 +3,122 @@
 Disposition: **experimental / Draft / HOLD**. This work is an additive software
 candidate, not a new commander admission, training run or promotion.
 
+## Verified implementation and playable evaluator
+
+The verified implementation is commit
+**f5ca94a99dc4424953b78e374d2861c9feb71694**, tree
+**a99552a984f03d3857904377bb52d33089d007e1**. Subsequent additions in this
+evidence directory retain reports and delivery artifacts; they do not alter the
+verified runtime, schema helpers, launchers or packaged guide.
+
+Download [worldlab-evaluator-f5ca94a.zip](worldlab-evaluator-f5ca94a.zip), extract
+it, and run **000PLAY-WORLDLAB.bat** on Windows or
+**sh scripts/worldlab-play.sh** on Linux/macOS. Python 3.12 or 3.13 is required.
+This 95,925-byte source evaluator needs no third-party runtime packages and
+contains no model, training code or protected evaluation data. The full
+[operating guide](../../WORLDLAB.md) explains manual play, scripted controls,
+scenario editing and replay.
+
+![Actual privileged observer view from the passing browser run](observatory-f5ca94a.png)
+
+The screenshot is actual browser output. Observer mode is explicitly privileged;
+the scripted controller still receives only its admitted commander observation.
+
+## Final verification results
+
+The implementation passed
+[Base CI 48192904310](https://github.com/techrote/Techrotic-Training-Triumvirate/actions/runs/48192904310)
+and [laboratory CI 48192904314](https://github.com/techrote/Techrotic-Training-Triumvirate/actions/runs/48192904314).
+The explicit model-probe workflow was skipped.
+
+| Gate | Observed result |
+|---|---|
+| Unchanged full Base CI tests | 540 passed, 3 skipped on Python 3.12; 540 passed, 3 skipped on Python 3.13 |
+| Static checks | Ruff lint/format passed; strict mypy passed all 91 source files |
+| Laboratory plus selected legacy boundary regressions | 246 passed on Linux/Python 3.12 and 246 passed on Windows/Python 3.13 |
+| Actual Chromium application | 16 checks passed, zero browser errors, Chromium 151.0.7922.34 |
+| Public scripted matrix | 36 distinct scenario/style/seed conditions; all reached terminal success within the 256-turn budget |
+| Executed deterministic replay | Every recorded case independently re-executed and matched its authority outcomes |
+| Independent static artifact readback | Complete case set, hashes, frame chains, command/event accounting, final resource ledgers and exact Git payloads verified |
+| Platform reproducibility | Reports, replay identities, payload inventories and inner evaluator ZIP bytes match across the two tested environments |
+| Preservation | All 13 recorded legacy Git identities match the PR #48 foundation |
+
+The 36 distinct conditions produced **1,983 simulation ticks**, **117 completed
+objectives** and **5,016 accepted commands**, with zero command rejections in
+these scripted runs. Four actual BLOCKED execution failures were retained, all
+in floodplain relief (steward/pathfinder, seeds 24301/24303). Each affected unit
+later made actual authoritative movement/work progress. The other 32 cases have
+no recovery denominator. This is not a general recovery score. Repeating these
+same trajectories on two operating systems demonstrates reproducibility, not
+72 independent competence cases.
+
+| Scenario | Cases | Ticks to success | Accepted commands | Execution failures |
+|---|---:|---:|---:|---:|
+| Floodplain relief | 9 | 40–64 | 1,101 | 4 |
+| Island expedition | 9 | 39–68 | 1,276 | 0 |
+| Winter relay | 9 | 56–72 | 1,534 | 0 |
+| Ashfall salvage | 9 | 37–63 | 1,105 | 0 |
+
+The browser checks exercised live manual and scripted controls, the four worlds,
+separate information views, delayed observer success/error responses, invalid
+and valid scenario edits, maximum-length unit identities, authored reset versus
+explicit regeneration, actual replay-file import/seek, read-only replay controls,
+and tiny/hidden/resized canvases. Parent and observatory specialist inspected the
+actual screenshots. These observations do not establish human character quality,
+trained-model competence, unseen-world generalization or real-game performance.
+
+## Retained review files and reproduction
+
+- [qualification-f5ca94a.json](qualification-f5ca94a.json): all 36 cases, metrics,
+  execution verification receipts, final ledgers and measured source inventory.
+- [browser-f5ca94a.json](browser-f5ca94a.json): actual browser checks, source/driver
+  identities, delayed-response and canvas-resize diagnostics.
+- [independent-readback-f5ca94a.json](independent-readback-f5ca94a.json): independent
+  static readback of both platform artifacts; no additional simulations or project
+  imports were run by this inspector.
+- [inspect_artifacts.py](inspect_artifacts.py): the standalone standard-library
+  inspector used for that readback.
+- [scenarios/](scenarios/): four explicit seed-24301 blueprints copied from the
+  executed recordings. They can be imported into the scenario studio.
+- [checkpoint-50b4326-browser-failure.json](checkpoint-50b4326-browser-failure.json)
+  and [checkpoint-50b4326-independent-readback.json](checkpoint-50b4326-independent-readback.json):
+  retained intermediate negative browser evidence and passing software readback.
+
+Full 36-case replay sets and additional screenshots are in the linked CI artifacts
+(configured retention: 30 days). The source, package, reports and selected
+screenshots in this directory remain reviewable independently of that retention.
+
+From the extracted evaluator on a POSIX shell, reproduce the matrix with a fresh
+output directory:
+
+```sh
+PYTHONPATH=src python -m techrotic_training_triumvirate.worldlab qualify \
+  --seeds 24301 24302 24303 --turns 256 \
+  --code-revision f5ca94a99dc4424953b78e374d2861c9feb71694 \
+  --output worldlab-reproduction
+```
+
+On PowerShell first set `$env:PYTHONPATH = "$PWD\src"`, then use the same Python
+module command on one line. The shorter `ttt worldlab` entry point requires an
+installed full source checkout; the extracted evaluator uses its launcher/module.
+
+To repeat static cross-platform readback, use a repository checkout containing
+the verified commit and the two downloaded **outer CI artifact ZIPs**:
+
+```sh
+python docs/evidence/commander-world-001/inspect_artifacts.py \
+  --repo . --revision f5ca94a99dc4424953b78e374d2861c9feb71694 \
+  --tree a99552a984f03d3857904377bb52d33089d007e1 \
+  final-linux.zip final-windows.zip
+```
+
+| Identity | SHA-256 |
+|---|---|
+| Runtime/schema source inventory | 108b20b2bc3865e72d0909a54ccf0e09f947109080b322dfe2462a8a9f1d61ad |
+| Semantic qualification report | 904577b4d707eb117fd19055bdcd6bb18263931d9b76fb3fc15248da31f6bc26 |
+| Evaluator ZIP bytes | f43de7c1c75a82efec1c14b3f46e118b16fe64bd63e2f8e0e40289fe7bb4b3fc |
+| Independent readback receipt bytes | b58030ee1f6a9eca073d11df867beac8b58d8984824aefad9364f652d808255a |
+
 ## Preserved foundation
 
 The starting main commit is
