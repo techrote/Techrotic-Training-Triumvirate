@@ -1,0 +1,1111 @@
+{
+  "cells": [
+    {
+      "hazard": "clear",
+      "position": [
+        0,
+        0
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        1,
+        0
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        2,
+        0
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        3,
+        0
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        4,
+        0
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        5,
+        0
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        6,
+        0
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        7,
+        0
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        8,
+        0
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        9,
+        0
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        10,
+        0
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        11,
+        0
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        0,
+        1
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        1,
+        1
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        2,
+        1
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        3,
+        1
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        4,
+        1
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        5,
+        1
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        6,
+        1
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        7,
+        1
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        8,
+        1
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        9,
+        1
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        10,
+        1
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        11,
+        1
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        0,
+        2
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        1,
+        2
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        2,
+        2
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        3,
+        2
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        4,
+        2
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        5,
+        2
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        6,
+        2
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        7,
+        2
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        8,
+        2
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        9,
+        2
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        10,
+        2
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        11,
+        2
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        0,
+        3
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        1,
+        3
+      ],
+      "resources": {
+        "alloy": 10,
+        "lumen": 4
+      },
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        2,
+        3
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        3,
+        3
+      ],
+      "resources": {},
+      "terrain": "ridge"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        4,
+        3
+      ],
+      "resources": {},
+      "terrain": "ridge"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        5,
+        3
+      ],
+      "resources": {},
+      "terrain": "ridge"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        6,
+        3
+      ],
+      "resources": {},
+      "terrain": "ridge"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        7,
+        3
+      ],
+      "resources": {},
+      "terrain": "ridge"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        8,
+        3
+      ],
+      "resources": {},
+      "terrain": "ridge"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        9,
+        3
+      ],
+      "resources": {},
+      "terrain": "ridge"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        10,
+        3
+      ],
+      "resources": {},
+      "terrain": "ridge"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        11,
+        3
+      ],
+      "resources": {},
+      "terrain": "ridge"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        0,
+        4
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        1,
+        4
+      ],
+      "resources": {
+        "medicine": 8,
+        "rations": 10
+      },
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        2,
+        4
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        3,
+        4
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        4,
+        4
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        5,
+        4
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        6,
+        4
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        7,
+        4
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        8,
+        4
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        9,
+        4
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        10,
+        4
+      ],
+      "resources": {},
+      "terrain": "ridge"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        11,
+        4
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        0,
+        5
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        1,
+        5
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        2,
+        5
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        3,
+        5
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        4,
+        5
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        5,
+        5
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        6,
+        5
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        7,
+        5
+      ],
+      "resources": {
+        "alloy": 6,
+        "lumen": 8
+      },
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        8,
+        5
+      ],
+      "resources": {},
+      "terrain": "forest"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        9,
+        5
+      ],
+      "resources": {},
+      "terrain": "ridge"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        10,
+        5
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        11,
+        5
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        0,
+        6
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        1,
+        6
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        2,
+        6
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        3,
+        6
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        4,
+        6
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        5,
+        6
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        6,
+        6
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        7,
+        6
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        8,
+        6
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        9,
+        6
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        10,
+        6
+      ],
+      "resources": {},
+      "terrain": "forest"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        11,
+        6
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        0,
+        7
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        1,
+        7
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        2,
+        7
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        3,
+        7
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        4,
+        7
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        5,
+        7
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        6,
+        7
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        7,
+        7
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        8,
+        7
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        9,
+        7
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        10,
+        7
+      ],
+      "resources": {},
+      "terrain": "plains"
+    },
+    {
+      "hazard": "clear",
+      "position": [
+        11,
+        7
+      ],
+      "resources": {},
+      "terrain": "plains"
+    }
+  ],
+  "description": "Provision a relay, reach a stranded expedition and rebuild the final signal while storms drain energy and a snow bridge collapses.",
+  "events": [
+    {
+      "announcement": "A blizzard is draining exposed crews on the ridge.",
+      "id": "blizzard",
+      "kind": "hazard",
+      "positions": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          7,
+          2
+        ],
+        [
+          8,
+          2
+        ],
+        [
+          9,
+          2
+        ]
+      ],
+      "tick": 15,
+      "value": "storm"
+    },
+    {
+      "announcement": null,
+      "id": "blizzard-passes",
+      "kind": "hazard",
+      "positions": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          7,
+          2
+        ],
+        [
+          8,
+          2
+        ],
+        [
+          9,
+          2
+        ]
+      ],
+      "tick": 35,
+      "value": "clear"
+    },
+    {
+      "announcement": "A snow bridge has collapsed; scout an alternative route.",
+      "id": "snow-bridge-collapse",
+      "kind": "terrain",
+      "positions": [
+        [
+          6,
+          4
+        ]
+      ],
+      "tick": 44,
+      "value": "water"
+    },
+    {
+      "announcement": "The collapsed snow bridge has become a rough crossing.",
+      "id": "packed-snow",
+      "kind": "terrain",
+      "positions": [
+        [
+          6,
+          4
+        ]
+      ],
+      "tick": 76,
+      "value": "ridge"
+    }
+  ],
+  "generator_version": "worldlab-scenarios-v1",
+  "height": 8,
+  "id": "winter-relay",
+  "max_ticks": 320,
+  "objectives": [
+    {
+      "deadline": 320,
+      "id": "final-signal",
+      "kind": "relay",
+      "name": "Restore the Final Signal",
+      "position": [
+        10,
+        6
+      ],
+      "prerequisites": [
+        "north-rescue"
+      ],
+      "required_capability": "engineer",
+      "required_workers": 2,
+      "requires": {
+        "alloy": 4,
+        "lumen": 4
+      },
+      "work_required": 10
+    },
+    {
+      "deadline": 250,
+      "id": "north-rescue",
+      "kind": "rescue",
+      "name": "Reach the Stranded Expedition",
+      "position": [
+        8,
+        1
+      ],
+      "prerequisites": [
+        "ridge-station"
+      ],
+      "required_capability": "medic",
+      "required_workers": 2,
+      "requires": {
+        "medicine": 4,
+        "rations": 4
+      },
+      "work_required": 6
+    },
+    {
+      "deadline": null,
+      "id": "ridge-station",
+      "kind": "relay",
+      "name": "Rebuild the Ridge Station",
+      "position": [
+        4,
+        2
+      ],
+      "prerequisites": [],
+      "required_capability": "engineer",
+      "required_workers": 2,
+      "requires": {
+        "alloy": 4,
+        "lumen": 2
+      },
+      "work_required": 8
+    }
+  ],
+  "schema": "ttt.worldlab.scenario",
+  "seed": 24301,
+  "title": "The Winter Signal",
+  "units": [
+    {
+      "capacity": 6,
+      "cargo": {},
+      "energy": 16,
+      "id": "unit-1",
+      "max_energy": 16,
+      "name": "Mica",
+      "position": [
+        1,
+        3
+      ],
+      "role": "scout"
+    },
+    {
+      "capacity": 8,
+      "cargo": {},
+      "energy": 18,
+      "id": "unit-2",
+      "max_energy": 18,
+      "name": "Rivet",
+      "position": [
+        1,
+        4
+      ],
+      "role": "engineer"
+    },
+    {
+      "capacity": 12,
+      "cargo": {},
+      "energy": 20,
+      "id": "unit-3",
+      "max_energy": 20,
+      "name": "Brindle",
+      "position": [
+        2,
+        4
+      ],
+      "role": "hauler"
+    },
+    {
+      "capacity": 8,
+      "cargo": {},
+      "energy": 16,
+      "id": "unit-4",
+      "max_energy": 16,
+      "name": "Sable",
+      "position": [
+        1,
+        5
+      ],
+      "role": "medic"
+    }
+  ],
+  "version": 1,
+  "width": 12
+}

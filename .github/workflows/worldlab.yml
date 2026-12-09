@@ -1,0 +1,85 @@
+name: Commander World Laboratory
+
+on:
+  pull_request:
+    paths:
+      - "src/techrotic_training_triumvirate/worldlab/**"
+      - "src/techrotic_training_triumvirate/cli.py"
+      - "tests/test_worldlab*.py"
+      - "scripts/*worldlab*.*"
+      - "000PLAY-WORLDLAB.bat"
+      - "docs/WORLDLAB.md"
+      - ".github/workflows/worldlab.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worldlab-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  software:
+    name: worldlab / ${{ matrix.os }} / py${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: "3.12"
+          - os: windows-latest
+            python: "3.13"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install only base development tooling
+        run: python -m pip install -e ".[dev]"
+      - name: Verify unchanged legacy programme identities
+        run: python scripts/verify_worldlab_preservation.py
+      - name: Test fresh laboratory and original pause boundary
+        shell: bash
+        run: python -m pytest tests/test_worldlab*.py tests/test_experiment_pause.py tests/test_world_authority.py tests/test_commands_parser.py tests/test_command_interpreter.py tests/test_runtime_protocol.py tests/test_runtime_bridge.py
+      - name: Execute public scripted matrix
+        shell: bash
+        run: python -m techrotic_training_triumvirate.worldlab qualify --seeds 24301 24302 24303 --turns 256 --code-revision ${{ github.event.pull_request.head.sha }} --output build/worldlab-matrix
+      - name: Build bounded source evaluator
+        shell: bash
+        run: python scripts/package_worldlab.py --code-revision ${{ github.event.pull_request.head.sha }} --output build/worldlab-evaluator.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: worldlab-${{ matrix.os }}-${{ github.event.pull_request.head.sha }}
+          path: build/
+          if-no-files-found: warn
+          retention-days: 30
+
+  browser:
+    name: worldlab / real browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install browser qualification tooling
+        run: python -m pip install -e . playwright==1.62.0
+      - name: Install headless Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Exercise the local interactive application
+        run: python scripts/worldlab_browser_smoke.py --code-revision ${{ github.event.pull_request.head.sha }} --output build/browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: worldlab-browser-${{ github.event.pull_request.head.sha }}
+          path: build/browser/
+          if-no-files-found: warn
+          retention-days: 30
